@@ -1,0 +1,38 @@
+{
+  "name": "爵士鼓譜工作室",
+  "short_name": "鼓譜工作室",
+  "description": "專為 iPad、Apple Pencil 與觸控打造的專業爵士鼓製譜與演奏工作室",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020c22",
+  "theme_color": "#111520",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-167.png",
+      "sizes": "167x167",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
