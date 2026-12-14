@@ -300,6 +300,7 @@
       #leftWing {
         display: flex !important;
         width: calc(47.5% - 3px) !important;
+        height: auto !important;
         max-width: 192px;
         border-top-right-radius: 1.15rem !important;
         padding: 0.375rem 0.375rem calc(0.375rem + var(--safe-bottom)) calc(0.375rem + var(--safe-left)) !important;
@@ -327,29 +328,19 @@
         border-radius: 0.85rem !important;
       }
 
-      #leftWing #durationGrid,
-      #leftWing #tupletGrid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.22rem !important;
-      }
-
-      #leftWing #tupletGrid {
-        margin-top: 0.22rem !important;
+      #leftWing #durationGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0.2rem !important;
       }
 
       #leftWing #durationGrid .dur-btn {
-        height: 2.05rem !important;
-        border-radius: 0.55rem !important;
-      }
-
-      #leftWing #tupletGrid .dur-btn {
-        height: 1.9rem !important;
-        border-radius: 0.55rem !important;
+        height: 2.1rem !important;
+        border-radius: 0.5rem !important;
       }
 
       #leftWing .dur-btn svg {
-        width: 1.4rem !important;
-        height: 1.35rem !important;
+        width: 1.3rem !important;
+        height: 1.25rem !important;
       }
 
       #leftWing #btnUndo,
@@ -632,9 +623,10 @@
             <!-- Live BPM Stepper (hidden from Row 1 on tiny phone? Keep compact!) -->
             <div class="hidden sm:inline-flex items-center rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
               <button id="btnBpmDown" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">-</button>
-              <div class="px-1.5 flex items-center gap-1">
+              <div id="bpmDragWrap" style="touch-action: none;" title="上下拖拉或點擊輸入 BPM" class="px-1.5 py-1 flex items-center gap-1 cursor-ns-resize select-none hover:bg-slate-800/70 transition">
                 <span class="text-[11px] text-slate-400 font-semibold">BPM</span>
-                <input id="liveBpmInput" type="number" min="1" value="120" class="w-12 bg-transparent text-center text-xs sm:text-sm font-bold text-amber-300 focus:outline-none" />
+                <input id="liveBpmInput" type="number" min="1" value="120" class="w-11 bg-transparent text-center text-xs sm:text-sm font-bold text-amber-300 focus:outline-none cursor-ns-resize" />
+                <svg class="w-3 h-3 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 12 3 16 7"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
               </div>
               <button id="btnBpmUp" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">+</button>
             </div>
@@ -651,9 +643,10 @@
           <!-- Mobile-only BPM Stepper inside Row 2 scroll strip -->
           <div class="inline-flex sm:hidden items-center rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
             <button id="btnBpmDownMobile" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">-</button>
-            <div class="px-1.5 flex items-center gap-1">
+            <div id="bpmDragWrapMobile" style="touch-action: none;" title="上下拖拉或點擊輸入 BPM" class="px-1.5 py-1 flex items-center gap-0.5 cursor-ns-resize select-none">
               <span class="text-[11px] text-slate-400 font-semibold">BPM</span>
-              <input id="liveBpmInputMobile" type="number" min="1" value="120" class="w-11 bg-transparent text-center text-xs font-bold text-amber-300 focus:outline-none" />
+              <input id="liveBpmInputMobile" type="number" min="1" value="120" class="w-10 bg-transparent text-center text-xs font-bold text-amber-300 focus:outline-none cursor-ns-resize" />
+              <svg class="w-2.5 h-2.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 12 3 16 7"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
             </div>
             <button id="btnBpmUpMobile" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">+</button>
           </div>
@@ -756,6 +749,19 @@
           <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 6 12 11 17 6"></polyline><polyline points="7 13 12 18 17 13"></polyline></svg>
           <span>移至下一頁</span>
         </button>
+
+        <span class="hidden sm:inline-block w-px h-5 bg-slate-700/80 mx-1"></span>
+
+        <div id="lineSpacingControl" class="inline-flex items-center rounded-xl bg-slate-900/90 border border-slate-700 overflow-hidden select-none" title="上下拖拉或點擊輸入行距（10%～500%）">
+          <button id="btnLineSpacingDown" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">-</button>
+          <div id="btnLineSpacingReset" style="touch-action: none;" class="inline-flex items-center justify-center gap-0.5 px-2 py-1.5 hover:bg-slate-800 text-amber-300 text-xs font-bold cursor-ns-resize select-none transition">
+            <span class="text-slate-300 font-semibold mr-0.5">行距</span>
+            <input id="lineSpacingInput" type="number" min="10" max="500" value="100" class="w-10 bg-transparent text-center text-xs font-bold text-amber-300 focus:outline-none cursor-ns-resize" />
+            <span class="text-amber-300/90 text-xs font-bold">%</span>
+            <svg class="w-3 h-3 text-slate-400 shrink-0 ml-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 12 3 16 7"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
+          </div>
+          <button id="btnLineSpacingUp" type="button" class="px-2 py-2 hover:bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">+</button>
+        </div>
       </div>
 
       <!-- Floating Annotations Panel (段落標記／新增文字) -->
@@ -864,52 +870,45 @@
       </div>
 
       <!-- LEFT WING: Navigation Top-Most, Unified 7-Duration + Dot + Rest Grid, Undo/Redo Middle-Lower -->
-      <aside id="leftWing" class="pointer-events-auto wing-glass border-t border-r rounded-tr-3xl p-2.5 sm:p-3 w-[184px] sm:w-[218px] flex flex-col gap-2" style="padding-left: calc(0.625rem + var(--safe-left));">
-        <!-- TOP-MOST OUTER PRIME ROW: 上一拍 / 下一拍 -->
-        <div class="mobile-hide-nav grid grid-cols-2 gap-1.5">
-          <button id="btnPrevBeat" type="button" class="pad-btn flex items-center justify-center gap-1 py-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 font-bold text-xs sm:text-sm cursor-pointer shadow-sm">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="16 5 6 12 16 19 16 5"></polygon></svg>
-            <span>上一拍</span>
-          </button>
-          <button id="btnNextBeat" type="button" class="pad-btn flex items-center justify-center gap-1 py-3 rounded-2xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/60 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-sm">
-            <span>下一拍</span>
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 18 12 8 19 8 5"></polygon></svg>
-          </button>
-        </div>
-
-        <!-- UNIFIED DURATION SECTION: 7 Durations + Dot + Rest + Triplet/Sextuplet -->
-        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-1.5">
-          <div id="durationGrid" class="grid grid-cols-3 gap-1.5">
-            <!-- 9 pure SVG symbol buttons rendered dynamically -->
-          </div>
-          <div id="tupletGrid" class="grid grid-cols-3 gap-1.5 mt-1.5">
-            <!-- Triplet (3), Sextuplet (6), Grace Note (裝飾音), Accent (>), Double-Stroke (雙擊), & Roll (滾奏) -->
-          </div>
-        </div>
-
-        <!-- MIDDLE-LOWER ROW: 上一步 (Undo) / 下一步 (Redo) -->
+      <aside id="leftWing" class="pointer-events-auto wing-glass border-t border-r rounded-tr-3xl p-2.5 sm:p-3 w-[184px] sm:w-[290px] md:w-[320px] sm:h-[396px] md:h-[424px] flex flex-col justify-between gap-1.5 sm:gap-2 transition-all duration-150" style="padding-left: calc(0.625rem + var(--safe-left));">
+        <!-- TOP-MOST ROW: 上一步 (Undo) / 下一步 (Redo) -->
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btnUndo" type="button" class="pad-btn flex items-center justify-center gap-1 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">
+          <button id="btnUndo" type="button" class="pad-btn flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm cursor-pointer">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
             <span>上一步</span>
           </button>
-          <button id="btnRedo" type="button" class="pad-btn flex items-center justify-center gap-1 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">
+          <button id="btnRedo" type="button" class="pad-btn flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm cursor-pointer">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg>
             <span>下一步</span>
           </button>
         </div>
 
-        <!-- BOTTOM UTILITY ROW: Manual Tie, Clear Beat & Auto-Advance -->
-        <div class="grid grid-cols-3 gap-1">
-          <button id="btnToggleTie" type="button" title="手動新增或移除連接線 (Tie)" class="pad-btn flex items-center justify-center gap-0.5 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[11px] cursor-pointer">
-            <svg class="w-4 h-3.5 shrink-0" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10 Q 12 1 21 10"/></svg>
-            <span>連接線</span>
+        <!-- UNIFIED 4x4 NOTE & EXPRESSION GRID (16 buttons: 7 Durations + Dot + Rest + 3/6 Tuplet + Grace + Accent + Double + Roll + Tie) -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-700/80 p-1.5 sm:p-2">
+          <div id="durationGrid" class="grid grid-cols-4 gap-1.5">
+            <!-- 16 pure SVG symbol buttons rendered dynamically in a 4x4 grid -->
+          </div>
+        </div>
+
+        <!-- MIDDLE-LOWER PRIME ROW: Enlarged 上一拍 / 下一拍 -->
+        <div class="mobile-hide-nav grid grid-cols-2 gap-1.5 sm:gap-2">
+          <button id="btnPrevBeat" type="button" class="pad-btn flex items-center justify-center gap-1.5 py-3 sm:py-4 md:py-4.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border-2 border-sky-400/55 text-sky-100 font-extrabold text-xs sm:text-base cursor-pointer shadow-md">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="16 5 6 12 16 19 16 5"></polygon></svg>
+            <span>上一拍</span>
           </button>
-          <button id="btnClearBeat" type="button" class="pad-btn flex items-center justify-center gap-0.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 font-semibold text-[11px] cursor-pointer">
-            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button id="btnNextBeat" type="button" class="pad-btn flex items-center justify-center gap-1.5 py-3 sm:py-4 md:py-4.5 rounded-2xl bg-sky-500/25 hover:bg-sky-500/35 border-2 border-sky-400/65 text-white font-extrabold text-xs sm:text-base cursor-pointer shadow-md">
+            <span>下一拍</span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 18 12 8 19 8 5"></polygon></svg>
+          </button>
+        </div>
+
+        <!-- BOTTOM UTILITY ROW: Clear Beat & Auto-Advance -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnClearBeat" type="button" class="pad-btn flex items-center justify-center gap-1 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 font-semibold text-xs cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             <span>清除</span>
           </button>
-          <button id="btnAutoAdvance" type="button" class="pad-btn flex items-center justify-center gap-1 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
+          <button id="btnAutoAdvance" type="button" class="pad-btn flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-xs cursor-pointer">
             <span id="autoAdvDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
             <span>前進</span>
           </button>
@@ -1352,10 +1351,15 @@
         { id: 'closedHH',  label: 'Closed HH', voice: 1, yOff: -4.5, head: 'x',      ledger: false, bg: 'from-sky-500/30 to-cyan-600/20',      border: 'border-sky-400/60',    accent: '#38bdf8' },
         { id: 'openHH',    label: 'Open HH',   voice: 1, yOff: -4.5, head: 'openHH', ledger: false, bg: 'from-cyan-400/30 to-teal-600/20',     border: 'border-cyan-300/60',   accent: '#22d3ee' },
         { id: 'ride',      label: 'Ride',      voice: 1, yOff: 0,    head: 'x',      ledger: false, bg: 'from-yellow-500/30 to-orange-600/20', border: 'border-yellow-400/60', accent: '#facc15' },
-        { id: 'highTom',   label: 'High Tom',  voice: 1, yOff: 4.5,  head: 'oval',   ledger: false, bg: 'from-violet-500/30 to-purple-600/20', border: 'border-violet-400/60', accent: '#a78bfa' },
-        { id: 'midTom',    label: 'Mid Tom',   voice: 1, yOff: 9,    head: 'oval',   ledger: false, bg: 'from-purple-500/30 to-fuchsia-600/20',border: 'border-purple-400/60', accent: '#c084fc' },
-        { id: 'snare',     label: 'Snare',     voice: 1, yOff: 13.5, head: 'oval',   ledger: false, bg: 'from-rose-500/35 to-red-600/20',      border: 'border-rose-400/65',   accent: '#fb7185' },
-        { id: 'floorTom',  label: 'Floor Tom', voice: 1, yOff: 22.5, head: 'oval',   ledger: false, bg: 'from-pink-500/30 to-rose-600/20',     border: 'border-pink-400/60',   accent: '#f472b6' },
+        { id: 'rideBell',  label: 'Ride Bell', voice: 1, yOff: 0,    head: 'diamond',ledger: false, bg: 'from-amber-400/35 to-orange-500/25',  border: 'border-amber-300/70',  accent: '#fcd34d' },
+        { id: 'highTom',     label: 'High Tom',     voice: 1, yOff: 4.5,  head: 'oval',   ledger: false, bg: 'from-violet-500/30 to-purple-600/20', border: 'border-violet-400/60', accent: '#a78bfa' },
+        { id: 'highTomRim',  label: 'High Tom Rim', voice: 1, yOff: 4.5,  head: 'x',      ledger: false, bg: 'from-violet-400/25 to-indigo-600/20', border: 'border-violet-300/65', accent: '#c4b5fd' },
+        { id: 'midTom',      label: 'Mid Tom',      voice: 1, yOff: 9,    head: 'oval',   ledger: false, bg: 'from-purple-500/30 to-fuchsia-600/20',border: 'border-purple-400/60', accent: '#c084fc' },
+        { id: 'midTomRim',   label: 'Mid Tom Rim',  voice: 1, yOff: 9,    head: 'x',      ledger: false, bg: 'from-fuchsia-500/25 to-purple-600/20',border: 'border-fuchsia-300/65',accent: '#e879f9' },
+        { id: 'snare',       label: 'Snare',        voice: 1, yOff: 13.5, head: 'oval',   ledger: false, bg: 'from-rose-500/35 to-red-600/20',      border: 'border-rose-400/65',   accent: '#fb7185' },
+        { id: 'snareRim',    label: 'Snare Rim',    voice: 1, yOff: 13.5, head: 'x',      ledger: false, bg: 'from-orange-500/35 to-rose-600/20',   border: 'border-orange-400/65', accent: '#fb923c' },
+        { id: 'floorTom',    label: 'Floor Tom',    voice: 1, yOff: 22.5, head: 'oval',   ledger: false, bg: 'from-pink-500/30 to-rose-600/20',     border: 'border-pink-400/60',   accent: '#f472b6' },
+        { id: 'floorTomRim', label: 'Floor Tom Rim',voice: 1, yOff: 22.5, head: 'x',      ledger: false, bg: 'from-rose-400/25 to-pink-600/20',     border: 'border-pink-300/65',   accent: '#f9a8d4' },
         { id: 'pedalHH',   label: 'Pedal HH',  voice: 2, yOff: 40.5, head: 'x',      ledger: false, bg: 'from-teal-500/30 to-emerald-600/20',  border: 'border-teal-400/60',   accent: '#2dd4bf' },
         { id: 'bassDrum',  label: 'Bass Drum', voice: 2, yOff: 31.5, head: 'oval',   ledger: false, bg: 'from-emerald-500/35 to-green-600/25', border: 'border-emerald-400/70',accent: '#34d399' }
       ];
@@ -1495,15 +1499,25 @@
           case 'openHH':
             return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="12" rx="13" ry="3.5" fill="#22d3ee" fill-opacity="0.38" stroke="#22d3ee" stroke-width="1.8"/><ellipse cx="18" cy="21" rx="13" ry="3.5" fill="#0891b2" fill-opacity="0.35" stroke="#22d3ee" stroke-width="1.8"/><line x1="18" y1="6" x2="18" y2="9" stroke="#cbd5e1" stroke-width="2"/><line x1="18" y1="15.5" x2="18" y2="32" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`;
           case 'ride':
-            return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="17" rx="15" ry="6.2" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="2"/><ellipse cx="18" cy="15.5" rx="4.8" ry="2.2" fill="#fef08a" stroke="#facc15" stroke-width="1.2"/><line x1="18" y1="23.2" x2="18" y2="32" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`;
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="17" rx="15" ry="6.2" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="2"/><ellipse cx="18" cy="15.5" rx="4.8" ry="2.2" fill="#fef08a" stroke="#facc15" stroke-width="1.2"/><line x1="18" y1="23.2" x2="18" y2="32" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`;
+          case 'rideBell':
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="19" rx="14.5" ry="5.6" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.7"/><path d="M12.5 17.5 C12.5 12.2, 23.5 12.2, 23.5 17.5 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1.8"/><circle cx="18" cy="14" r="1.4" fill="#92400e"/><path d="M10 9.5l2.5 2M26 9.5l-2.5 2M18 6.5v2.8" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/><line x1="18" y1="24.6" x2="18" y2="32" stroke="#cbd5e1" stroke-width="1.9" stroke-linecap="round"/></svg>`;
           case 'highTom':
-            return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="12" rx="10" ry="4" fill="#e9d5ff" stroke="#a78bfa" stroke-width="2"/><path d="M8 12v10c0 2.2 4.5 4 10 4s10-1.8 10-4V12" fill="#7c3aed" fill-opacity="0.4" stroke="#a78bfa" stroke-width="2"/></svg>`;
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="12" rx="10" ry="4" fill="#e9d5ff" stroke="#a78bfa" stroke-width="2"/><path d="M8 12v10c0 2.2 4.5 4 10 4s10-1.8 10-4V12" fill="#7c3aed" fill-opacity="0.4" stroke="#a78bfa" stroke-width="2"/></svg>`;
+          case 'highTomRim':
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="14" rx="10" ry="4" fill="#ede9fe" fill-opacity="0.22" stroke="#c4b5fd" stroke-width="2.4"/><path d="M8 14v8.5c0 2.1 4.5 3.8 10 3.8s10-1.7 10-3.8V14" fill="#6d28d9" fill-opacity="0.32" stroke="#a78bfa" stroke-width="1.8"/><line x1="7" y1="8" x2="28" y2="16.2" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/><circle cx="28.5" cy="16.4" r="2" fill="#fed7aa"/></svg>`;
           case 'midTom':
-            return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="11.5" rx="11.5" ry="4.3" fill="#f3e8ff" stroke="#c084fc" stroke-width="2"/><path d="M6.5 11.5v11.5c0 2.4 5.1 4.3 11.5 4.3s11.5-1.9 11.5-4.3V11.5" fill="#9333ea" fill-opacity="0.4" stroke="#c084fc" stroke-width="2"/></svg>`;
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="11.5" rx="11.5" ry="4.3" fill="#f3e8ff" stroke="#c084fc" stroke-width="2"/><path d="M6.5 11.5v11.5c0 2.4 5.1 4.3 11.5 4.3s11.5-1.9 11.5-4.3V11.5" fill="#9333ea" fill-opacity="0.4" stroke="#c084fc" stroke-width="2"/></svg>`;
+          case 'midTomRim':
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="14" rx="11.5" ry="4.2" fill="#fae8ff" fill-opacity="0.22" stroke="#e879f9" stroke-width="2.4"/><path d="M6.5 14v9.5c0 2.3 5.1 4.1 11.5 4.1s11.5-1.8 11.5-4.1V14" fill="#86198f" fill-opacity="0.32" stroke="#c084fc" stroke-width="1.8"/><line x1="6.5" y1="8" x2="29" y2="16.5" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/><circle cx="29.5" cy="16.7" r="2" fill="#fed7aa"/></svg>`;
           case 'snare':
-            return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="13" rx="12.5" ry="4.5" fill="#ffe4e6" stroke="#fb7185" stroke-width="2"/><path d="M5.5 13v8.5c0 2.5 5.6 4.5 12.5 4.5s12.5-2 12.5-4.5V13" fill="#e11d48" fill-opacity="0.4" stroke="#fb7185" stroke-width="2"/><line x1="11" y1="16.5" x2="11" y2="24" stroke="#fda4af" stroke-width="1.5"/><line x1="18" y1="17.5" x2="18" y2="25.5" stroke="#fda4af" stroke-width="1.5"/><line x1="25" y1="16.5" x2="25" y2="24" stroke="#fda4af" stroke-width="1.5"/></svg>`;
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="13" rx="12.5" ry="4.5" fill="#ffe4e6" stroke="#fb7185" stroke-width="2"/><path d="M5.5 13v8.5c0 2.5 5.6 4.5 12.5 4.5s12.5-2 12.5-4.5V13" fill="#e11d48" fill-opacity="0.4" stroke="#fb7185" stroke-width="2"/><line x1="11" y1="16.5" x2="11" y2="24" stroke="#fda4af" stroke-width="1.5"/><line x1="18" y1="17.5" x2="18" y2="25.5" stroke="#fda4af" stroke-width="1.5"/><line x1="25" y1="16.5" x2="25" y2="24" stroke="#fda4af" stroke-width="1.5"/></svg>`;
+          case 'snareRim':
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="15" rx="12.5" ry="4.5" fill="#ffedd5" fill-opacity="0.22" stroke="#fb923c" stroke-width="2.4"/><path d="M5.5 15v7.5c0 2.4 5.6 4.3 12.5 4.3s12.5-1.9 12.5-4.3V15" fill="#c2410c" fill-opacity="0.32" stroke="#fb923c" stroke-width="1.8"/><line x1="6" y1="8.5" x2="29" y2="17.5" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/><circle cx="29.5" cy="17.7" r="2.2" fill="#fed7aa"/></svg>`;
           case 'floorTom':
-            return `<svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="10" rx="11.5" ry="4" fill="#fce7f3" stroke="#f472b6" stroke-width="2"/><path d="M6.5 10v15c0 2.2 5.1 4 11.5 4s11.5-1.8 11.5-4V10" fill="#db2777" fill-opacity="0.4" stroke="#f472b6" stroke-width="2"/><line x1="7" y1="25" x2="5" y2="33" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="29" y1="25" x2="31" y2="33" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`;
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="10" rx="11.5" ry="4" fill="#fce7f3" stroke="#f472b6" stroke-width="2"/><path d="M6.5 10v15c0 2.2 5.1 4 11.5 4s11.5-1.8 11.5-4V10" fill="#db2777" fill-opacity="0.4" stroke="#f472b6" stroke-width="2"/><line x1="7" y1="25" x2="5" y2="33" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="29" y1="25" x2="31" y2="33" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`;
+          case 'floorTomRim':
+            return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><ellipse cx="18" cy="12.5" rx="11.5" ry="4" fill="#fce7f3" fill-opacity="0.22" stroke="#f9a8d4" stroke-width="2.4"/><path d="M6.5 12.5v13c0 2.1 5.1 3.8 11.5 3.8s11.5-1.7 11.5-3.8v-13" fill="#9d174d" fill-opacity="0.32" stroke="#f472b6" stroke-width="1.8"/><line x1="7" y1="25.5" x2="5" y2="33" stroke="#cbd5e1" stroke-width="1.9" stroke-linecap="round"/><line x1="29" y1="25.5" x2="31" y2="33" stroke="#cbd5e1" stroke-width="1.9" stroke-linecap="round"/><line x1="6" y1="7" x2="29" y2="15" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/><circle cx="29.5" cy="15.2" r="2" fill="#fed7aa"/></svg>`;
           case 'pedalHH':
             return `<svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36"><path d="M12 28L23 12l5 3-11 16z" fill="#2dd4bf" fill-opacity="0.35" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/><line x1="8" y1="30" x2="28" y2="30" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/></svg>`;
           case 'bassDrum':
@@ -1790,7 +1804,7 @@
         panX: 0,
         panY: 16,
         wingsVisible: true,
-        drumViewMode: 'pads', // 'pads' | 'kit'
+        drumViewMode: 'kit', // 'pads' | 'kit'
         activeToolbarPanel: '', // '' | 'measure' | 'layout' | 'annot' | 'repeat' | 'file'
         pencilTool: 'note', // 'note' | 'rest' | 'select' | 'erase'
         radialOpen: false,
@@ -2064,6 +2078,107 @@
             osc.connect(oGain).connect(audioCtx.destination);
             osc.start(now);
             osc.stop(now + 0.15);
+          } else if (drumId === 'highTomRim' || drumId === 'midTomRim' || drumId === 'floorTomRim') {
+            // Pitched tom rim click + subtle shell resonance
+            const rimCfg = drumId === 'highTomRim'
+              ? { clickF: 1180, shellF: 255, bpF: 2300 }
+              : drumId === 'midTomRim'
+                ? { clickF: 960,  shellF: 185, bpF: 1950 }
+                : { clickF: 760,  shellF: 122, bpF: 1600 };
+
+            const src = audioCtx.createBufferSource();
+            src.buffer = noiseBuffer;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = rimCfg.bpF;
+            bp.Q.value = 3.0;
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(Math.min(0.9, 0.48 * vel), now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+            src.connect(bp).connect(nGain).connect(audioCtx.destination);
+            src.start(now);
+            src.stop(now + 0.048);
+
+            // Crisp metallic/wood rim knock
+            const clickOsc = audioCtx.createOscillator();
+            const clickGain = audioCtx.createGain();
+            clickOsc.type = 'triangle';
+            clickOsc.frequency.setValueAtTime(rimCfg.clickF, now);
+            clickOsc.frequency.exponentialRampToValueAtTime(rimCfg.clickF * 0.58, now + 0.026);
+            clickGain.gain.setValueAtTime(Math.min(0.9, 0.52 * vel), now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.046);
+            clickOsc.connect(clickGain).connect(audioCtx.destination);
+            clickOsc.start(now);
+            clickOsc.stop(now + 0.055);
+
+            // Subtle tom shell undertone
+            const shellOsc = audioCtx.createOscillator();
+            const shellGain = audioCtx.createGain();
+            shellOsc.type = 'sine';
+            shellOsc.frequency.setValueAtTime(rimCfg.shellF, now);
+            shellOsc.frequency.exponentialRampToValueAtTime(rimCfg.shellF * 0.72, now + 0.09);
+            shellGain.gain.setValueAtTime(Math.min(0.55, 0.24 * vel), now);
+            shellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            shellOsc.connect(shellGain).connect(audioCtx.destination);
+            shellOsc.start(now);
+            shellOsc.stop(now + 0.13);
+          } else if (drumId === 'snareRim') {
+            // Dry wooden cross-stick / snare rim click
+            const src = audioCtx.createBufferSource();
+            src.buffer = noiseBuffer;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1950;
+            bp.Q.value = 2.8;
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(Math.min(0.95, 0.55 * vel), now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+            src.connect(bp).connect(nGain).connect(audioCtx.destination);
+            src.start(now);
+            src.stop(now + 0.05);
+
+            // Resonant wood rim body knock
+            [860, 1680].forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const og = audioCtx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(f, now);
+              osc.frequency.exponentialRampToValueAtTime(f * 0.62, now + 0.028);
+              og.gain.setValueAtTime(Math.min(0.95, (idx === 0 ? 0.58 : 0.34) * vel), now);
+              og.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+              osc.connect(og).connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.055);
+            });
+          } else if (drumId === 'rideBell') {
+            // Bright metallic ride cymbal bell ping
+            const src = audioCtx.createBufferSource();
+            src.buffer = noiseBuffer;
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 6400;
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(Math.min(0.65, 0.24 * vel), now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            src.connect(hp).connect(nGain).connect(audioCtx.destination);
+            src.start(now);
+            src.stop(now + 0.16);
+
+            // Clear bell partials
+            const bellFreqs = [1380, 2140, 3260, 4520];
+            bellFreqs.forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const og = audioCtx.createGain();
+              osc.type = idx < 2 ? 'triangle' : 'sine';
+              osc.frequency.value = f;
+              const amp = (idx === 0 ? 0.26 : idx === 1 ? 0.18 : 0.10) * vel;
+              const decay = idx < 2 ? 0.62 : 0.38;
+              og.gain.setValueAtTime(Math.min(0.6, amp), now);
+              og.gain.exponentialRampToValueAtTime(0.0005, now + decay);
+              osc.connect(og).connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + decay + 0.04);
+            });
           } else if (drumId === 'closedHH' || drumId === 'openHH' || drumId === 'pedalHH') {
             if ((drumId === 'closedHH' || drumId === 'pedalHH') && openHHGainNode) {
               try {
@@ -2395,8 +2510,12 @@
             }
           }
         }
-        const topHeadroom = 40 + (hasTuplet ? 10 : 0) + (hasVolta ? 20 : 0) + (hasTopSign ? 22 : 0) + (hasText ? 16 : 0) + (hasSection ? 22 : 0);
-        const bottomSpace = 48 + (hasTuplet ? 8 : 0) + (hasBottomJump ? 14 : 0);
+        const spacingPct = Math.max(10, Math.min(500, Number(score && score.lineSpacing) || 100));
+        const spacingScale = spacingPct / 100;
+        const baseTop = 40 + (hasTuplet ? 10 : 0) + (hasVolta ? 20 : 0) + (hasTopSign ? 22 : 0) + (hasText ? 16 : 0) + (hasSection ? 22 : 0);
+        const baseBot = 48 + (hasTuplet ? 8 : 0) + (hasBottomJump ? 14 : 0);
+        const topHeadroom = Math.max(8, Math.round(baseTop * spacingScale));
+        const bottomSpace = Math.max(4, Math.round(baseBot * spacingScale));
         const height = topHeadroom + 36 + bottomSpace;
         return { topHeadroom, height };
       }
@@ -2447,6 +2566,7 @@
         }
 
         const graceCountAt = new Map();
+        const tupletAt = new Map();
         if (measure) {
           for (const vKey of ['v1', 'v2']) {
             const vm = measure[vKey] || {};
@@ -2459,6 +2579,10 @@
                   const gc = Array.isArray(ev.graceNotes) ? ev.graceNotes.length : (ev.grace ? 1 : 0);
                   if (gc > 0) {
                     graceCountAt.set(tk, Math.max(graceCountAt.get(tk) || 0, gc));
+                  }
+                  const tp = ev.tuplet || 0;
+                  if (!tupletAt.has(tk) || tp > 0) {
+                    tupletAt.set(tk, tp);
                   }
                 }
               }
@@ -2476,10 +2600,14 @@
           const dt = Math.max(1, t1 - t0);
           // Sub-linear engraving curve: dense 16ths/32nds get generous room, sparse quarters stay compact
           let w = 0.58 + Math.pow(dt / 96, 0.52);
-          // Give extra pre-space if the next event has grace notes so they never collide
+          // Give generous pre-space if the next event has grace notes so they never collide with preceding notes
           const nextGrace = graceCountAt.get(t1) || 0;
           if (nextGrace > 0) {
-            w += 0.32 * nextGrace;
+            w += 0.35 + 0.58 * nextGrace;
+          }
+          // Subtle visual breathing gap when switching between tuplet & regular subdivisions (e.g. 16th-triplet -> two 16ths)
+          if (tupletAt.has(t0) && tupletAt.has(t1) && tupletAt.get(t0) !== tupletAt.get(t1)) {
+            w += 0.34;
           }
           totalWeight += w;
           cumWeights.push(totalWeight);
@@ -2487,7 +2615,8 @@
 
         if (totalWeight <= 0) totalWeight = 1;
         const ratios = cumWeights.map((w) => w / totalWeight);
-        return { ticks, ratios, totalWeight, totalTicks: ts.totalTicks };
+        const leadingGraceCount = graceCountAt.get(0) || 0;
+        return { ticks, ratios, totalWeight, leadingGraceCount, totalTicks: ts.totalTicks };
       }
 
       function measureTickToRatio(layout, tick) {
@@ -2644,6 +2773,9 @@
               if (info.head === 'openHH') {
                 svg += `<circle cx="${n.x}" cy="${ny}" r="5.5" fill="none" stroke="#0f172a" stroke-width="1.25"/>`;
               }
+            } else if (info.head === 'diamond') {
+              const fillCol = n.vis.hollow ? '#ffffff' : '#0f172a';
+              svg += `<polygon points="${n.x},${ny - 4.2} ${n.x + 4.8},${ny} ${n.x},${ny + 4.2} ${n.x - 4.8},${ny}" fill="${fillCol}" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>`;
             } else {
               if (n.vis.hollow) {
                 svg += `<ellipse cx="${n.x}" cy="${ny}" rx="4.7" ry="3.3" fill="#ffffff" stroke="#0f172a" stroke-width="1.65" transform="rotate(-18 ${n.x} ${ny})"/>`;
@@ -2764,6 +2896,21 @@
               }
 
               // Draw crisp parallelogram sloped beams level 1..4 (8th, 16th, 32nd, 64th)
+              // Primary beam (lvl=1) connects the whole beat; secondary beams (lvl>=2) break between tuplet & non-tuplet subgroups
+              const canJoinSecondaryBeam = (a, b) => {
+                const ta = a.vis.tuplet || 0;
+                const tb = b.vis.tuplet || 0;
+                if (ta !== tb) return false;
+                if (ta === 3 || ta === 6) {
+                  const spanA = a.vis.ticks * ta;
+                  const spanB = b.vis.ticks * tb;
+                  if (spanA !== spanB || Math.floor(a.tick / spanA) !== Math.floor(b.tick / spanB)) {
+                    return false;
+                  }
+                }
+                return true;
+              };
+
               const halfT = beamThick / 2;
               for (let lvl = 1; lvl <= maxLevel; lvl++) {
                 const lvlOff = isDown ? -(lvl - 1) * beamStep : (lvl - 1) * beamStep;
@@ -2774,7 +2921,11 @@
                     continue;
                   }
                   let endIdx = idx;
-                  while (endIdx + 1 < run.length && run[endIdx + 1].vis.beams >= lvl) {
+                  while (
+                    endIdx + 1 < run.length
+                    && run[endIdx + 1].vis.beams >= lvl
+                    && (lvl === 1 || canJoinSecondaryBeam(run[endIdx], run[endIdx + 1]))
+                  ) {
                     endIdx++;
                   }
                   const x1 = getSx(run[idx]) - 0.6;
@@ -2881,6 +3032,8 @@
               if (gInfo.head === 'openHH') {
                 svg += `<circle cx="${gx}" cy="${gy}" r="3.7" fill="none" stroke="#0f172a" stroke-width="0.95"/>`;
               }
+            } else if (gInfo.head === 'diamond') {
+              svg += `<polygon points="${gx},${gy - 2.7} ${gx + 3.0},${gy} ${gx},${gy + 2.7} ${gx - 3.0},${gy}" fill="#0f172a" stroke="#0f172a" stroke-width="0.9" stroke-linejoin="round"/>`;
             } else {
               svg += `<ellipse cx="${gx}" cy="${gy}" rx="2.7" ry="1.9" fill="#0f172a" transform="rotate(-18 ${gx} ${gy})"/>`;
             }
@@ -3067,8 +3220,9 @@
             } else if (isMeasureEmpty(m)) {
               widthWeight = 10.5; // Compact single whole-rest measure
             } else {
-              // Blend base structural floor + elastic note-density weight
-              widthWeight = 5.5 + layout.totalWeight;
+              // Blend base structural floor + elastic note-density weight + leading grace-note clearance
+              const leadGraceW = layout.leadingGraceCount > 0 ? (1.1 + layout.leadingGraceCount * 1.15) : 0;
+              widthWeight = 5.5 + layout.totalWeight + leadGraceW;
             }
             return { mTs, layout, widthWeight };
           });
@@ -3119,6 +3273,13 @@
               svg += `<text x="${tsX}" y="${staffTopY + 16}" text-anchor="middle" font-family="'Inter', sans-serif" font-size="16" font-weight="800" fill="#0f172a">${mTs.num}</text>`;
               svg += `<text x="${tsX}" y="${staffTopY + 33}" text-anchor="middle" font-family="'Inter', sans-serif" font-size="16" font-weight="800" fill="#0f172a">${mTs.den}</text>`;
               leftPad += 20;
+            }
+
+            // Extra left padding when first note (tick=0) has grace notes so they never collide with barline/clef
+            const leadingGrace = (!isMultiRest && mLayout && mLayout.leadingGraceCount) ? mLayout.leadingGraceCount : 0;
+            if (leadingGrace > 0) {
+              const gSpacing = leadingGrace >= 3 ? 6.8 : 7.6;
+              leftPad += Math.ceil(12 + (leadingGrace - 1) * gSpacing);
             }
 
             // End Barline / Repeat End (:|) / Final Double Barline
@@ -3635,52 +3796,49 @@
         const grid = document.getElementById('durationGrid');
         let html = '';
 
-        // 7 Durations (switch between Note SVG and Rest SVG when Rest Mode active, ZERO text!)
+        // Row 1-2: 7 Durations + Dot (8 buttons)
         for (const d of DURATIONS) {
           const isSel = state.selectedDurTicks === d.ticks;
           const activeClass = isSel ? (state.isRestMode ? 'rest-active' : 'active') : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
           const icon = state.isRestMode ? restIconSvg(d.id) : noteIconSvg(d.id);
-          html += `<button type="button" data-dur="${d.ticks}" class="dur-btn h-11 rounded-xl border flex items-center justify-center cursor-pointer ${activeClass}">${icon}</button>`;
+          html += `<button type="button" data-dur="${d.ticks}" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${activeClass}">${icon}</button>`;
         }
 
-        // Dot Toggle (pure SVG dot, ZERO text!)
+        // Dot Toggle (pure SVG dot)
         const dotCls = state.isDotted ? 'active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-        html += `<button type="button" id="btnDotToggle" class="dur-btn h-11 rounded-xl border flex items-center justify-center cursor-pointer ${dotCls}">${dotIconSvg()}</button>`;
+        html += `<button type="button" id="btnDotToggle" title="附點 (Dot)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${dotCls}">${dotIconSvg()}</button>`;
 
-        // Rest Mode Toggle (pure SVG quarter rest, ZERO text!)
+        // Row 3-4: Rest + Triplet + Sextuplet + Grace + Accent + Double + Buzz + Tie (8 buttons -> exact 4x4 grid!)
         const restCls = state.isRestMode ? 'rest-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-        html += `<button type="button" id="btnRestToggle" class="dur-btn h-11 rounded-xl border flex items-center justify-center cursor-pointer ${restCls}">${restIconSvg('quarter')}</button>`;
+        html += `<button type="button" id="btnRestToggle" title="休止符模式 (Rest)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${restCls}">${restIconSvg('quarter')}</button>`;
+
+        const score = getActiveScore();
+        const curM = score && score.measures[state.cursor.measure];
+        const curT = state.cursor.tick;
+        const graceActive = state.graceMode;
+        const curHasAccent = !!(curM && ((curM.v1[curT] && curM.v1[curT].accent) || (curM.v2[curT] && curM.v2[curT].accent)));
+        const curRoll = (curM && ((curM.v1[curT] && curM.v1[curT].roll) || (curM.v2[curT] && curM.v2[curT].roll))) || '';
+        const curHasTie = !!(curM && ((curM.v1[curT] && curM.v1[curT].tie) || (curM.v2[curT] && curM.v2[curT].tie)));
+
+        const t3Cls = state.tupletMode === 3 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const t6Cls = state.tupletMode === 6 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const grCls = graceActive ? 'grace-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const acCls = (state.accentMode || curHasAccent) ? 'accent-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const dblCls = (state.rollMode === 'double' || curRoll === 'double') ? 'roll-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const buzzCls = (state.rollMode === 'buzz' || curRoll === 'buzz') ? 'roll-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+        const tieCls = curHasTie ? 'active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
+
+        html += `
+          <button type="button" data-tuplet="3" title="三連音 (Triplet)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${t3Cls}">${tupletIconSvg(3)}</button>
+          <button type="button" data-tuplet="6" title="六連音 (Sextuplet)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${t6Cls}">${tupletIconSvg(6)}</button>
+          <button type="button" id="btnGraceToggle" title="裝飾音 (Grace Note / Flam)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${grCls}">${graceIconSvg()}</button>
+          <button type="button" id="btnAccentToggle" title="重音記號 (Accent >)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${acCls}">${accentIconSvg()}</button>
+          <button type="button" data-roll="double" title="雙擊 (Double-Stroke /)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${dblCls}">${doubleStrokeIconSvg()}</button>
+          <button type="button" data-roll="buzz" title="滾奏 (Roll ///)" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${buzzCls}">${buzzRollIconSvg()}</button>
+          <button type="button" id="btnToggleTie" title="手動新增或移除連接線 (Tie)" aria-label="連接線" class="dur-btn h-10 md:h-11 rounded-xl border flex items-center justify-center cursor-pointer ${tieCls}"><svg class="w-6 h-5" viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 13 Q 14 2 24 13"/></svg></button>
+        `;
 
         grid.innerHTML = html;
-
-        const tupletGrid = document.getElementById('tupletGrid');
-        if (tupletGrid) {
-          const score = getActiveScore();
-          const curM = score && score.measures[state.cursor.measure];
-          const curT = state.cursor.tick;
-          const curHasGrace = !!(curM && (
-            (curM.v1[curT] && ((curM.v1[curT].graceNotes && curM.v1[curT].graceNotes.length > 0) || curM.v1[curT].grace)) ||
-            (curM.v2[curT] && ((curM.v2[curT].graceNotes && curM.v2[curT].graceNotes.length > 0) || curM.v2[curT].grace))
-          ));
-          const graceActive = state.graceMode;
-
-          const curHasAccent = !!(curM && ((curM.v1[curT] && curM.v1[curT].accent) || (curM.v2[curT] && curM.v2[curT].accent)));
-          const curRoll = (curM && ((curM.v1[curT] && curM.v1[curT].roll) || (curM.v2[curT] && curM.v2[curT].roll))) || '';
-          const t3Cls = state.tupletMode === 3 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          const t6Cls = state.tupletMode === 6 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          const grCls = graceActive ? 'grace-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          const acCls = (state.accentMode || curHasAccent) ? 'accent-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          const dblCls = (state.rollMode === 'double' || curRoll === 'double') ? 'roll-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          const buzzCls = (state.rollMode === 'buzz' || curRoll === 'buzz') ? 'roll-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
-          tupletGrid.innerHTML = `
-            <button type="button" data-tuplet="3" title="三連音 (Triplet)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${t3Cls}">${tupletIconSvg(3)}</button>
-            <button type="button" data-tuplet="6" title="六連音 (Sextuplet)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${t6Cls}">${tupletIconSvg(6)}</button>
-            <button type="button" id="btnGraceToggle" title="裝飾音 (Grace Note / Flam)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${grCls}">${graceIconSvg()}</button>
-            <button type="button" id="btnAccentToggle" title="重音記號 (Accent >)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${acCls}">${accentIconSvg()}</button>
-            <button type="button" data-roll="double" title="雙擊 (Double-Stroke /)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${dblCls}">${doubleStrokeIconSvg()}</button>
-            <button type="button" data-roll="buzz" title="滾奏 (Roll ///)" class="dur-btn h-10 rounded-xl border flex items-center justify-center cursor-pointer ${buzzCls}">${buzzRollIconSvg()}</button>
-          `;
-        }
       }
 
       function renderVisualDrumKitSvg() {
@@ -3742,36 +3900,68 @@
             <text x="64" y="250" text-anchor="middle" fill="#ccfbf1" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">Pedal HH</text>
           </g>
 
+          <!-- HIGH TOM RIM (Outer Hoop + Rim Pill) -->
+          <g class="kit-piece" data-pad="highTomRim">
+            <circle cx="118" cy="94" r="32.5" fill="#4c1d95" fill-opacity="0.7" stroke="#c4b5fd" stroke-width="2.6"/>
+          </g>
           <!-- HIGH TOM (Upper Center-Left) -->
           <g class="kit-piece" data-pad="highTom">
-            <circle cx="118" cy="96" r="30" fill="url(#drumHeadGrad)" stroke="#a78bfa" stroke-width="4.2"/>
-            <circle cx="118" cy="96" r="24" fill="none" stroke="#94a3b8" stroke-width="0.9" opacity="0.7"/>
-            <text x="118" y="94" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">High</text>
-            <text x="118" y="105" text-anchor="middle" fill="#475569" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+            <circle cx="118" cy="94" r="26.5" fill="url(#drumHeadGrad)" stroke="#a78bfa" stroke-width="3.2"/>
+            <circle cx="118" cy="94" r="21" fill="none" stroke="#94a3b8" stroke-width="0.9" opacity="0.7"/>
+            <text x="118" y="93" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">High</text>
+            <text x="118" y="104" text-anchor="middle" fill="#475569" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+          </g>
+          <g class="kit-piece" data-pad="highTomRim">
+            <rect x="100" y="55" width="36" height="15" rx="7.5" fill="#5b21b6" fill-opacity="0.96" stroke="#ddd6fe" stroke-width="1.4"/>
+            <text x="118" y="65.5" text-anchor="middle" fill="#f5f3ff" font-size="8.5" font-weight="900" font-family="Inter, sans-serif">Rim</text>
           </g>
 
+          <!-- MID TOM RIM (Outer Hoop + Rim Pill) -->
+          <g class="kit-piece" data-pad="midTomRim">
+            <circle cx="183" cy="96" r="34.5" fill="#701a75" fill-opacity="0.7" stroke="#e879f9" stroke-width="2.6"/>
+          </g>
           <!-- MID TOM (Upper Center-Right) -->
           <g class="kit-piece" data-pad="midTom">
-            <circle cx="182" cy="98" r="32" fill="url(#drumHeadGrad)" stroke="#c084fc" stroke-width="4.2"/>
-            <circle cx="182" cy="98" r="26" fill="none" stroke="#94a3b8" stroke-width="0.9" opacity="0.7"/>
-            <text x="182" y="96" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">Mid</text>
-            <text x="182" y="107" text-anchor="middle" fill="#475569" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+            <circle cx="183" cy="96" r="28" fill="url(#drumHeadGrad)" stroke="#c084fc" stroke-width="3.2"/>
+            <circle cx="183" cy="96" r="22.5" fill="none" stroke="#94a3b8" stroke-width="0.9" opacity="0.7"/>
+            <text x="183" y="95" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">Mid</text>
+            <text x="183" y="106" text-anchor="middle" fill="#475569" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+          </g>
+          <g class="kit-piece" data-pad="midTomRim">
+            <rect x="165" y="55" width="36" height="15" rx="7.5" fill="#86198f" fill-opacity="0.96" stroke="#f5d0fe" stroke-width="1.4"/>
+            <text x="183" y="65.5" text-anchor="middle" fill="#fdf4ff" font-size="8.5" font-weight="900" font-family="Inter, sans-serif">Rim</text>
           </g>
 
+          <!-- SNARE RIM / CROSS-STICK (Outer Hoop around Snare) -->
+          <g class="kit-piece" data-pad="snareRim">
+            <circle cx="112" cy="168" r="37.5" fill="#7c2d12" fill-opacity="0.72" stroke="#fb923c" stroke-width="3.0"/>
+          </g>
           <!-- SNARE DRUM (Mid Center-Left) -->
           <g class="kit-piece" data-pad="snare">
-            <circle cx="112" cy="166" r="35" fill="url(#drumHeadGrad)" stroke="#fb7185" stroke-width="4.8"/>
-            <circle cx="112" cy="166" r="29" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-            <circle cx="112" cy="166" r="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8" opacity="0.65"/>
-            <text x="112" y="170" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="900" font-family="Inter, sans-serif">Snare</text>
+            <circle cx="112" cy="168" r="30" fill="url(#drumHeadGrad)" stroke="#fb7185" stroke-width="3.2"/>
+            <circle cx="112" cy="168" r="24.5" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+            <circle cx="112" cy="168" r="9.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8" opacity="0.65"/>
+            <text x="112" y="172" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900" font-family="Inter, sans-serif">Snare</text>
+          </g>
+          <g class="kit-piece" data-pad="snareRim">
+            <rect x="94" y="128" width="36" height="15" rx="7.5" fill="#9a3412" fill-opacity="0.96" stroke="#fdba74" stroke-width="1.5"/>
+            <text x="112" y="138.5" text-anchor="middle" fill="#ffedd5" font-size="8.5" font-weight="900" font-family="Inter, sans-serif">Rim</text>
           </g>
 
+          <!-- FLOOR TOM RIM (Outer Hoop + Rim Pill) -->
+          <g class="kit-piece" data-pad="floorTomRim">
+            <circle cx="222" cy="176" r="41" fill="#831843" fill-opacity="0.72" stroke="#f9a8d4" stroke-width="3.0"/>
+          </g>
           <!-- FLOOR TOM (Mid Center-Right) -->
           <g class="kit-piece" data-pad="floorTom">
-            <circle cx="222" cy="174" r="39" fill="url(#drumHeadGrad)" stroke="#f472b6" stroke-width="4.8"/>
-            <circle cx="222" cy="174" r="33" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
-            <text x="222" y="172" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Floor</text>
-            <text x="222" y="184" text-anchor="middle" fill="#475569" font-size="9" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+            <circle cx="222" cy="176" r="33.5" fill="url(#drumHeadGrad)" stroke="#f472b6" stroke-width="3.4"/>
+            <circle cx="222" cy="176" r="27.5" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+            <text x="222" y="175" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Floor</text>
+            <text x="222" y="187" text-anchor="middle" fill="#475569" font-size="9" font-weight="700" font-family="Inter, sans-serif">Tom</text>
+          </g>
+          <g class="kit-piece" data-pad="floorTomRim">
+            <rect x="204" y="131" width="36" height="15" rx="7.5" fill="#9d174d" fill-opacity="0.96" stroke="#fbcfe8" stroke-width="1.5"/>
+            <text x="222" y="141.5" text-anchor="middle" fill="#fdf2f8" font-size="8.5" font-weight="900" font-family="Inter, sans-serif">Rim</text>
           </g>
 
           <!-- CRASH CYMBAL (Top-Left) -->
@@ -3783,14 +3973,18 @@
             <text x="56" y="75" text-anchor="middle" fill="#422006" font-size="10.5" font-weight="900" font-family="Inter, sans-serif">Crash</text>
           </g>
 
-          <!-- RIDE CYMBAL (Top-Right) -->
+          <!-- RIDE CYMBAL (Top-Right Bow) -->
           <g class="kit-piece" data-pad="ride">
             <circle cx="242" cy="56" r="44" fill="url(#cymRideGrad)" stroke="#fde047" stroke-width="2.2"/>
             <circle cx="242" cy="56" r="33" fill="none" stroke="#fef9c3" stroke-width="0.8" opacity="0.45"/>
-            <circle cx="242" cy="56" r="21" fill="none" stroke="#fef9c3" stroke-width="0.8" opacity="0.45"/>
-            <circle cx="242" cy="56" r="11" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
-            <circle cx="242" cy="56" r="2.8" fill="#1e293b"/>
-            <text x="242" y="87" text-anchor="middle" fill="#422006" font-size="11" font-weight="900" font-family="Inter, sans-serif">Ride</text>
+            <text x="242" y="89" text-anchor="middle" fill="#422006" font-size="11" font-weight="900" font-family="Inter, sans-serif">Ride</text>
+          </g>
+
+          <!-- RIDE BELL (Clickable Glowing Center Dome on Ride Cymbal) -->
+          <g class="kit-piece" data-pad="rideBell">
+            <circle cx="242" cy="56" r="17.5" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+            <circle cx="242" cy="56" r="12.5" fill="none" stroke="#f59e0b" stroke-width="0.9" opacity="0.7"/>
+            <text x="242" y="59" text-anchor="middle" fill="#78350f" font-size="9" font-weight="900" font-family="Inter, sans-serif">Bell</text>
           </g>
 
           <!-- CLOSED HI-HAT (Mid-Left) -->
@@ -3843,19 +4037,23 @@
         }
 
         const rows = [
-          ['crash', 'closedHH'],
-          ['openHH', 'ride'],
-          ['highTom', 'midTom'],
-          ['snare', 'floorTom']
+          ['crash', 'ride', 'rideBell'],
+          ['closedHH', 'openHH'],
+          ['highTom', 'highTomRim'],
+          ['midTom', 'midTomRim'],
+          ['floorTom', 'floorTomRim'],
+          ['snare', 'snareRim']
         ];
         let html = '';
-        for (const [leftId, rightId] of rows) {
-          html += `<div class="grid grid-cols-2 gap-1.5">`;
-          for (const dId of [leftId, rightId]) {
+        for (const row of rows) {
+          const colsCls = row.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
+          html += `<div class="grid ${colsCls} gap-1">`;
+          for (const dId of row) {
             const d = DRUM_MAP[dId];
-            html += `<button type="button" data-pad="${d.id}" class="pad-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-2xl bg-gradient-to-br ${d.bg} border ${d.border} text-white cursor-pointer shadow-sm">
+            const txtCls = row.length === 3 ? 'text-[10px] sm:text-[11px]' : 'text-[10.5px] sm:text-[11.5px]';
+            html += `<button type="button" data-pad="${d.id}" class="pad-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl bg-gradient-to-br ${d.bg} border ${d.border} text-white cursor-pointer shadow-sm">
               ${drumPadIconSvg(d.id)}
-              <span class="text-[11px] sm:text-xs font-bold tracking-tight leading-none">${d.label}</span>
+              <span class="${txtCls} font-bold tracking-tight leading-tight text-center whitespace-nowrap">${d.label}</span>
             </button>`;
           }
           html += `</div>`;
@@ -3984,9 +4182,13 @@
         if (tieBtn && m) {
           const t = state.cursor.tick;
           const hasTie = !!((m.v1[t] && m.v1[t].tie) || (m.v2[t] && m.v2[t].tie));
-          tieBtn.classList.toggle('bg-sky-500/25', hasTie);
-          tieBtn.classList.toggle('border-sky-400/60', hasTie);
-          tieBtn.classList.toggle('text-sky-100', hasTie);
+          tieBtn.classList.toggle('active', hasTie);
+        }
+
+        const lsInputEl = document.getElementById('lineSpacingInput');
+        if (lsInputEl && document.activeElement !== lsInputEl) {
+          const lsVal = Math.max(10, Math.min(500, Number(score.lineSpacing) || 100));
+          lsInputEl.value = String(lsVal);
         }
 
         const autoDot = document.getElementById('autoAdvDot');
@@ -5006,10 +5208,15 @@
         closedHH: { midi: 42, step: 'G', oct: 5, head: 'x',        instId: 'P1-I43', name: 'Closed Hi-Hat' },
         openHH:   { midi: 46, step: 'G', oct: 5, head: 'circle-x', instId: 'P1-I47', name: 'Open Hi-Hat' },
         ride:     { midi: 51, step: 'F', oct: 5, head: 'x',        instId: 'P1-I52', name: 'Ride Cymbal' },
-        highTom:  { midi: 48, step: 'E', oct: 5, head: 'normal',   instId: 'P1-I49', name: 'High Tom' },
-        midTom:   { midi: 45, step: 'D', oct: 5, head: 'normal',   instId: 'P1-I46', name: 'Mid Tom' },
-        snare:    { midi: 38, step: 'C', oct: 5, head: 'normal',   instId: 'P1-I39', name: 'Snare Drum' },
-        floorTom: { midi: 43, step: 'A', oct: 4, head: 'normal',   instId: 'P1-I44', name: 'Floor Tom' },
+        rideBell: { midi: 53, step: 'F', oct: 5, head: 'diamond',  instId: 'P1-I54', name: 'Ride Bell' },
+        highTom:     { midi: 48, step: 'E', oct: 5, head: 'normal',   instId: 'P1-I49', name: 'High Tom' },
+        highTomRim:  { midi: 50, step: 'E', oct: 5, head: 'x',        instId: 'P1-I51', name: 'High Tom Rim' },
+        midTom:      { midi: 45, step: 'D', oct: 5, head: 'normal',   instId: 'P1-I46', name: 'Mid Tom' },
+        midTomRim:   { midi: 47, step: 'D', oct: 5, head: 'x',        instId: 'P1-I48', name: 'Mid Tom Rim' },
+        snare:       { midi: 38, step: 'C', oct: 5, head: 'normal',   instId: 'P1-I39', name: 'Snare Drum' },
+        snareRim:    { midi: 37, step: 'C', oct: 5, head: 'x',        instId: 'P1-I38', name: 'Snare Rim' },
+        floorTom:    { midi: 43, step: 'A', oct: 4, head: 'normal',   instId: 'P1-I44', name: 'Floor Tom' },
+        floorTomRim: { midi: 41, step: 'A', oct: 4, head: 'x',        instId: 'P1-I42', name: 'Floor Tom Rim' },
         bassDrum: { midi: 36, step: 'F', oct: 4, head: 'normal',   instId: 'P1-I37', name: 'Bass Drum' },
         pedalHH:  { midi: 44, step: 'D', oct: 4, head: 'x',        instId: 'P1-I45', name: 'Pedal Hi-Hat' }
       };
@@ -5405,6 +5612,7 @@
                   transcriber: String(item.transcriber || ''),
                   bpm: Math.max(1, parseInt(item.bpm, 10) || 120),
                   timeSig: String(item.timeSig || '4/4'),
+                  lineSpacing: Math.max(10, Math.min(500, Number(item.lineSpacing) || 100)),
                   updatedAt: Date.now(),
                   measures: normalizedMeasures
                 };
@@ -5570,15 +5778,65 @@
           startPlayback(0);
         });
 
-        const updateLiveBpm = (val) => {
+        // Shared vertical drag + tap-to-type helper for numeric controls (BPM & Line Spacing)
+        const attachVerticalScrubInput = (wrapEl, inputEl, { getStart, onDrag, onCommit, pxPerUnit = 2 }) => {
+          if (!wrapEl || !inputEl) return;
+          let drag = null;
+          wrapEl.addEventListener('pointerdown', (e) => {
+            // If user is already focused inside the input to edit digits, let normal caret editing happen unless dragging outside
+            if (document.activeElement === inputEl && e.target === inputEl) return;
+            const startVal = getStart();
+            if (typeof startVal !== 'number' || Number.isNaN(startVal)) return;
+            e.preventDefault();
+            drag = { pointerId: e.pointerId, startY: e.clientY, startVal, lastVal: startVal, moved: false };
+            wrapEl.classList.add('bg-amber-500/20');
+            try { wrapEl.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          wrapEl.addEventListener('pointermove', (e) => {
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            const dy = drag.startY - e.clientY; // Up = increase, Down = decrease
+            if (Math.abs(dy) >= 5) drag.moved = true;
+            if (!drag.moved) return;
+            const nextVal = drag.startVal + Math.round(dy / pxPerUnit);
+            if (nextVal !== drag.lastVal) {
+              drag.lastVal = nextVal;
+              onDrag(nextVal);
+            }
+          });
+          const finishDrag = (e) => {
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            const wasMoved = drag.moved;
+            const finalVal = drag.lastVal;
+            drag = null;
+            wrapEl.classList.remove('bg-amber-500/20');
+            try { wrapEl.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (wasMoved) {
+              onCommit(finalVal);
+            } else {
+              inputEl.focus();
+              inputEl.select();
+            }
+          };
+          wrapEl.addEventListener('pointerup', finishDrag);
+          wrapEl.addEventListener('pointercancel', finishDrag);
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              inputEl.blur();
+            }
+          });
+        };
+
+        const updateLiveBpm = (val, silent = false) => {
           const score = getActiveScore();
           if (!score) return;
-          const clamped = Math.max(1, val);
+          const clamped = Math.max(1, Math.round(val));
           score.bpm = clamped;
-          document.getElementById('liveBpmInput').value = String(clamped);
+          const deskBpm = document.getElementById('liveBpmInput');
+          if (deskBpm) deskBpm.value = String(clamped);
           const mobBpm = document.getElementById('liveBpmInputMobile');
           if (mobBpm) mobBpm.value = String(clamped);
-          touchAndSaveActiveScore();
+          if (!silent) touchAndSaveActiveScore();
           renderA4Pages();
         };
 
@@ -5604,6 +5862,27 @@
         document.getElementById('liveBpmInputMobile').addEventListener('change', (e) => {
           updateLiveBpm(parseInt(e.target.value, 10) || 120);
         });
+
+        attachVerticalScrubInput(
+          document.getElementById('bpmDragWrap'),
+          document.getElementById('liveBpmInput'),
+          {
+            getStart: () => { const s = getActiveScore(); return s ? s.bpm : 120; },
+            onDrag: (v) => updateLiveBpm(v, true),
+            onCommit: (v) => { updateLiveBpm(v, false); showToast(`已調整 BPM 為 ${Math.max(1, Math.round(v))}`); },
+            pxPerUnit: 2.2
+          }
+        );
+        attachVerticalScrubInput(
+          document.getElementById('bpmDragWrapMobile'),
+          document.getElementById('liveBpmInputMobile'),
+          {
+            getStart: () => { const s = getActiveScore(); return s ? s.bpm : 120; },
+            onDrag: (v) => updateLiveBpm(v, true),
+            onCommit: (v) => { updateLiveBpm(v, false); showToast(`已調整 BPM 為 ${Math.max(1, Math.round(v))}`); },
+            pxPerUnit: 2.2
+          }
+        );
 
         document.getElementById('btnMetronome').addEventListener('click', () => {
           state.metronome = !state.metronome;
@@ -5824,6 +6103,50 @@
             }
           });
         };
+
+        const setScoreLineSpacing = (nextVal, silent = false) => {
+          const score = getActiveScore();
+          if (!score) return;
+          const clamped = Math.max(10, Math.min(500, Math.round(nextVal)));
+          if (score.lineSpacing === clamped && silent) return;
+          score.lineSpacing = clamped;
+          const lsInputEl = document.getElementById('lineSpacingInput');
+          if (lsInputEl) lsInputEl.value = String(clamped);
+          if (silent) {
+            renderA4Pages();
+          } else {
+            touchAndSaveActiveScore();
+            renderEditor();
+            showToast(`已調整行距為 ${clamped}%`);
+          }
+        };
+        document.getElementById('btnLineSpacingDown').addEventListener('click', () => {
+          const score = getActiveScore();
+          const cur = Math.max(10, Math.min(500, Number(score && score.lineSpacing) || 100));
+          setScoreLineSpacing(cur - 10);
+        });
+        document.getElementById('btnLineSpacingUp').addEventListener('click', () => {
+          const score = getActiveScore();
+          const cur = Math.max(10, Math.min(500, Number(score && score.lineSpacing) || 100));
+          setScoreLineSpacing(cur + 10);
+        });
+        document.getElementById('lineSpacingInput').addEventListener('change', (e) => {
+          const parsed = parseInt(e.target.value, 10);
+          setScoreLineSpacing(Number.isFinite(parsed) ? parsed : 100);
+        });
+        attachVerticalScrubInput(
+          document.getElementById('btnLineSpacingReset'),
+          document.getElementById('lineSpacingInput'),
+          {
+            getStart: () => {
+              const s = getActiveScore();
+              return Math.max(10, Math.min(500, Number(s && s.lineSpacing) || 100));
+            },
+            onDrag: (v) => setScoreLineSpacing(v, true),
+            onCommit: (v) => setScoreLineSpacing(v, false),
+            pxPerUnit: 1.5
+          }
+        );
 
         const toggleHeaderSubPanel = (key) => {
           state.activeToolbarPanel = (state.activeToolbarPanel === key) ? '' : key;
@@ -6599,26 +6922,6 @@
         document.getElementById('btnNextBeat').addEventListener('click', () => moveCursorBy(getStepTicks()));
         document.getElementById('btnUndo').addEventListener('click', performUndo);
         document.getElementById('btnRedo').addEventListener('click', performRedo);
-        document.getElementById('btnToggleTie').addEventListener('click', () => {
-          const score = getActiveScore();
-          if (!score) return;
-          const m = score.measures[state.cursor.measure];
-          const t = state.cursor.tick;
-          const hasV1 = !!(m.v1[t] && m.v1[t].drums && m.v1[t].drums.length);
-          const hasV2 = !!(m.v2[t] && m.v2[t].drums && m.v2[t].drums.length);
-          if (!hasV1 && !hasV2) {
-            showToast('此拍目前沒有音符可加上連接線');
-            return;
-          }
-          pushUndoSnapshot();
-          const nextTie = !((hasV1 && m.v1[t].tie) || (hasV2 && m.v2[t].tie));
-          if (hasV1) m.v1[t].tie = nextTie;
-          if (hasV2) m.v2[t].tie = nextTie;
-          touchAndSaveActiveScore();
-          renderEditor();
-          showToast(nextTie ? '已加上連接線' : '已移除連接線');
-        });
-
         document.getElementById('btnClearBeat').addEventListener('click', clearCurrentBeat);
         document.getElementById('btnAutoAdvance').addEventListener('click', () => {
           state.autoAdvance = !state.autoAdvance;
@@ -6675,11 +6978,30 @@
             } else if (!applyTypeChangeToSelectedNote()) {
               renderDurationGrid();
             }
+            return;
           }
-        });
 
-        // Triplet (3), Sextuplet (6) & Grace Note (裝飾音) Controls
-        document.getElementById('tupletGrid').addEventListener('click', (e) => {
+          const tieBtn = e.target.closest('#btnToggleTie');
+          if (tieBtn) {
+            const score = getActiveScore();
+            if (!score) return;
+            const m = score.measures[state.cursor.measure];
+            const t = state.cursor.tick;
+            const hasV1 = !!(m.v1[t] && m.v1[t].drums && m.v1[t].drums.length);
+            const hasV2 = !!(m.v2[t] && m.v2[t].drums && m.v2[t].drums.length);
+            if (!hasV1 && !hasV2) {
+              showToast('此拍目前沒有音符可加上連接線');
+              return;
+            }
+            pushUndoSnapshot();
+            const nextTie = !((hasV1 && m.v1[t].tie) || (hasV2 && m.v2[t].tie));
+            if (hasV1) m.v1[t].tie = nextTie;
+            if (hasV2) m.v2[t].tie = nextTie;
+            touchAndSaveActiveScore();
+            renderEditor();
+            showToast(nextTie ? '已加上連接線' : '已移除連接線');
+            return;
+          }
           const rollBtn = e.target.closest('button[data-roll]');
           if (rollBtn) {
             const rVal = rollBtn.dataset.roll; // 'double' | 'buzz'
@@ -7188,6 +7510,15 @@
                 hoverCtx.arc(headPt.x, headPt.y, 5.8 * s, 0, Math.PI * 2);
                 hoverCtx.stroke();
               }
+            } else if (drumInfo.head === 'diamond') {
+              hoverCtx.fillStyle = accent;
+              hoverCtx.beginPath();
+              hoverCtx.moveTo(headPt.x, headPt.y - 4.6 * s);
+              hoverCtx.lineTo(headPt.x + 5.2 * s, headPt.y);
+              hoverCtx.lineTo(headPt.x, headPt.y + 4.6 * s);
+              hoverCtx.lineTo(headPt.x - 5.2 * s, headPt.y);
+              hoverCtx.closePath();
+              hoverCtx.fill();
             } else {
               hoverCtx.fillStyle = accent;
               hoverCtx.save();
@@ -7237,8 +7568,8 @@
           let best = DRUMS[0];
           let bestDist = Infinity;
           for (const d of DRUMS) {
-            // Handle closedHH / openHH shared yOff (-4.5) cleanly
-            if (d.id === 'openHH') continue;
+            // Handle shared-yOff alternate instruments cleanly (openHH, rideBell, snareRim, tom rims)
+            if (d.id === 'openHH' || d.id === 'rideBell' || d.id === 'snareRim' || d.id === 'highTomRim' || d.id === 'midTomRim' || d.id === 'floorTomRim') continue;
             const dist = Math.abs(relY - d.yOff);
             if (dist < bestDist) {
               bestDist = dist;
