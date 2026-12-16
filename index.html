@@ -5,15 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="爵士鼓譜工作室" />
-  <meta name="theme-color" content="#111520" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-180.png" />
-  <link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png" />
-  <link rel="apple-touch-icon" sizes="167x167" href="./icon-167.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23111827'/%3E%3Cellipse cx='90' cy='72' rx='54' ry='22' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='4'/%3E%3Cpath d='M36 72v38c0 12 24 22 54 22s54-10 54-22V72' fill='%231f2937' stroke='%23f59e0b' stroke-width='5'/%3E%3Cline x1='52' y1='42' x2='132' y2='76' stroke='%23f8fafc' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='128' y1='42' x2='48' y2='76' stroke='%23f8fafc' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <title>爵士鼓譜工作室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -532,6 +525,11 @@
       }
     }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="./icon-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
 </head>
 <body class="overflow-hidden select-none">
 
@@ -718,6 +716,11 @@
         <button id="btnOpenTimeSigModal" type="button" title="在此小節臨時更換拍號" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
           <span id="toolbarTimeSigText">4/4</span>
           <span>換拍號</span>
+        </button>
+
+        <button id="btnOpenTempoModal" type="button" title="在此小節臨時更換速度 (BPM)" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">
+          <span id="toolbarTempoText">♩=120</span>
+          <span>換速度</span>
         </button>
       </div>
 
@@ -1251,6 +1254,45 @@
     </div>
   </div>
 
+  <!-- Modal 5C-2: Temporary / Mid-Song Tempo Change -->
+  <div id="tempoChangeModal" class="no-print hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#151a28] border border-slate-700 rounded-2xl max-h-[90vh] overflow-y-auto w-full max-w-md shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">臨時換速度（第 <span id="chgTempoMeasureIdx" class="text-sky-300">1</span> 小節）</h3>
+        <button id="btnCloseChgTempoModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="tempoChangeForm" class="p-5 space-y-4">
+        <div>
+          <span class="block text-xs font-semibold text-slate-300 mb-1.5">設定新速度（上下拖拉、點擊輸入或左右加減 1）</span>
+          <div class="flex items-center rounded-xl bg-[#0e121c] border border-slate-700 overflow-hidden">
+            <button id="btnChgTempoDown" type="button" class="px-4 py-3 hover:bg-slate-800 text-slate-300 text-base font-bold cursor-pointer">-</button>
+            <div id="chgTempoDragWrap" style="touch-action: none;" title="上下拖拉或點擊輸入 BPM" class="flex-1 flex items-center justify-center gap-2 py-3 cursor-ns-resize select-none hover:bg-slate-800/60 transition">
+              <span class="text-xs text-slate-400 font-semibold">BPM</span>
+              <input id="chgTempoInput" type="number" min="20" max="400" step="1" value="120" required class="w-16 bg-transparent text-center text-xl font-extrabold text-sky-300 focus:outline-none cursor-ns-resize" />
+              <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 12 3 16 7"></polyline><polyline points="8 17 12 21 16 17"></polyline></svg>
+            </div>
+            <button id="btnChgTempoUp" type="button" class="px-4 py-3 hover:bg-slate-800 text-slate-300 text-base font-bold cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 rounded-xl bg-[#0e121c] border border-slate-800 px-3.5 py-2.5 cursor-pointer">
+          <input id="chgTempoOnlyThisMeasure" type="checkbox" class="w-4 h-4 accent-sky-500 rounded" />
+          <span class="text-xs font-semibold text-slate-200">僅套用於本小節（下一小節自動切回原速度）</span>
+        </label>
+
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <button id="btnClearChgTempo" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold cursor-pointer">取消此處換速度</button>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelChgTempo" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold cursor-pointer">取消</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold cursor-pointer">套用</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal 5D: Direct Multi-Measure Rest Picker (e.g. merge 2, 3, 4, 8, 16 bars directly from cursor!) -->
   <div id="multiRestModal" class="no-print hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#151a28] border border-slate-700 rounded-2xl max-h-[90vh] overflow-y-auto w-full max-w-sm shadow-2xl">
@@ -1565,6 +1607,10 @@
           svg: `<svg class="w-8 h-6" viewBox="0 0 32 24"><circle cx="8" cy="9" r="1.5" fill="currentColor"/><circle cx="8" cy="15" r="1.5" fill="currentColor"/><line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="1.3"/><rect x="14.4" y="3" width="3.2" height="18" fill="currentColor"/><line x1="20" y1="3" x2="20" y2="21" stroke="currentColor" stroke-width="1.3"/><circle cx="24" cy="9" r="1.5" fill="currentColor"/><circle cx="24" cy="15" r="1.5" fill="currentColor"/></svg>`
         },
         {
+          id: 'doubleBarline',
+          svg: `<svg class="w-7 h-6" viewBox="0 0 28 24"><line x1="11.5" y1="3" x2="11.5" y2="21" stroke="currentColor" stroke-width="1.8"/><line x1="16.5" y1="3" x2="16.5" y2="21" stroke="currentColor" stroke-width="1.8"/></svg>`
+        },
+        {
           id: 'volta1',
           svg: `<svg class="w-8 h-6" viewBox="0 0 32 24"><polyline points="4,19 4,5 28,5" fill="none" stroke="currentColor" stroke-width="2"/><text x="10" y="18" fill="currentColor" font-size="12" font-weight="800" font-family="Inter, sans-serif">1.</text></svg>`
         },
@@ -1615,6 +1661,7 @@
           v2: {}, // { [tick]: { dur: number, dotted: boolean, tuplet?: number, drums: string[] } }
           repeatStart: false,
           repeatEnd: false,
+          doubleBarline: false,
           volta: 0, // 0, 1, 2, 3, 4
           segno: false,
           coda: false,
@@ -1625,6 +1672,7 @@
           keepOnPrevPage: false,
           multiRestGroup: '', // Explicit group ID for user-merged multi-measure rest blocks (e.g. 2+3, 4+8, 8+16)
           timeSig: '', // Optional mid-song time signature override (e.g. '2/4', '3/4', '7/8')
+          tempo: 0, // Optional mid-song tempo override in BPM (e.g. 90, 140)
           section: '',
           texts: [] // Array of { id, text, dx, dy }
         };
@@ -1873,6 +1921,16 @@
           }
         }
         return score.timeSig || '4/4';
+      }
+
+      function getEffectiveBpm(score, mIdx) {
+        const baseBpm = Math.max(20, Math.min(400, Math.round(Number(score && score.bpm) || 120)));
+        if (!score || !score.measures || typeof mIdx !== 'number') return baseBpm;
+        for (let i = Math.min(mIdx, score.measures.length - 1); i >= 0; i--) {
+          const t = Number(score.measures[i] && score.measures[i].tempo) || 0;
+          if (t > 0) return Math.max(20, Math.min(400, Math.round(t)));
+        }
+        return baseBpm;
       }
 
       function getMeasureTimeSigInfo(score, mIdx) {
@@ -2491,6 +2549,7 @@
         let hasTuplet = false;
         let hasSection = false;
         let hasText = false;
+        let hasMidTempo = false;
         for (const sl of sysSlots) {
           for (let idx = sl.startIdx; idx <= sl.endIdx; idx++) {
             const m = score.measures[idx];
@@ -2498,6 +2557,7 @@
             if (m.segno || m.coda || m.jump === 'toCoda') hasTopSign = true;
             if (m.jump === 'DS' || m.jump === 'DC') hasBottomJump = true;
             if (m.section && m.section.trim()) hasSection = true;
+            if (idx > 0 && Number(m.tempo) > 0) hasMidTempo = true;
             if ((Array.isArray(m.texts) && m.texts.length > 0) || (m.text && m.text.trim())) hasText = true;
             if (!hasTuplet) {
               for (const vKey of ['v1', 'v2']) {
@@ -2514,7 +2574,7 @@
         }
         const spacingPct = Math.max(10, Math.min(500, Number(score && score.lineSpacing) || 100));
         const spacingScale = spacingPct / 100;
-        const baseTop = 40 + (hasTuplet ? 10 : 0) + (hasVolta ? 20 : 0) + (hasTopSign ? 22 : 0) + (hasText ? 16 : 0) + (hasSection ? 22 : 0);
+        const baseTop = 40 + (hasTuplet ? 10 : 0) + (hasVolta ? 20 : 0) + (hasTopSign ? 22 : 0) + (hasText ? 16 : 0) + (hasSection ? 22 : 0) + (hasMidTempo ? 16 : 0);
         const baseBot = 48 + (hasTuplet ? 8 : 0) + (hasBottomJump ? 14 : 0);
         const topHeadroom = Math.max(8, Math.round(baseTop * spacingScale));
         const bottomSpace = Math.max(4, Math.round(baseBot * spacingScale));
@@ -3296,6 +3356,10 @@
               svg += `<line x1="${mEndX - 5.5}" y1="${staffTopY}" x2="${mEndX - 5.5}" y2="${staffBotY}" stroke="#0f172a" stroke-width="1.2"/>`;
               svg += `<rect x="${mEndX - 3.2}" y="${staffTopY}" width="3.2" height="36" fill="#0f172a"/>`;
               rightPad = 16;
+            } else if (mEnd.doubleBarline) {
+              svg += `<line x1="${mEndX - 4.2}" y1="${staffTopY}" x2="${mEndX - 4.2}" y2="${staffBotY}" stroke="#0f172a" stroke-width="1.25"/>`;
+              svg += `<line x1="${mEndX}" y1="${staffTopY}" x2="${mEndX}" y2="${staffBotY}" stroke="#0f172a" stroke-width="1.25"/>`;
+              rightPad = 15;
             } else {
               svg += `<line x1="${mEndX}" y1="${staffTopY}" x2="${mEndX}" y2="${staffBotY}" stroke="#0f172a" stroke-width="1.25"/>`;
             }
@@ -3329,8 +3393,19 @@
               svg += `<text x="${mEndX - 4}" y="${staffBotY + 34}" text-anchor="end" font-family="Georgia, serif" font-size="12.5" font-weight="700" font-style="italic" fill="#0f172a">D.C.</text>`;
             }
 
-            // Multiple Freely Draggable Text Annotations & Single Boxed Section / Rehearsal Mark
+            // Multiple Freely Draggable Text Annotations, Mid-Song Tempo & Boxed Section / Rehearsal Mark
             let topAnnotY = (m.segno || m.coda || mEnd.jump === 'toCoda') ? signY - 14 : (m.volta > 0 ? voltaY - 8 : staffTopY - 40);
+            if (mIdx > 0 && Number(m.tempo) > 0) {
+              const midBpm = Math.max(20, Math.min(400, Math.round(Number(m.tempo))));
+              const mtx = mX + 5;
+              const mty = topAnnotY;
+              svg += `<g transform="translate(${mtx}, ${mty - 4.5})">
+                <ellipse cx="0" cy="3.2" rx="3.4" ry="2.4" fill="#0f172a" transform="rotate(-18 0 3.2)"/>
+                <line x1="3.1" y1="2.7" x2="3.1" y2="-9" stroke="#0f172a" stroke-width="1.35"/>
+              </g>`;
+              svg += `<text x="${mtx + 9.5}" y="${mty}" font-family="'Inter', sans-serif" font-size="11.5" font-weight="800" fill="#0f172a">= ${midBpm}</text>`;
+              topAnnotY -= 16;
+            }
             const textItems = ensureMeasureTexts(m);
             if (textItems.length > 0) {
               for (let ti = 0; ti < textItems.length; ti++) {
@@ -3581,7 +3656,6 @@
         state.isPlaying = true;
         updatePlaybackButtons();
 
-        const secPerTick = 60 / (score.bpm * TPQ);
         const startAudioTime = audioCtx.currentTime + 0.06;
 
         // Pre-build flat scheduled event list for exact timing
@@ -3594,6 +3668,8 @@
         for (const mIdx of seq) {
           const m = score.measures[mIdx];
           const mTs = getMeasureTimeSigInfo(score, mIdx);
+          const mBpm = getEffectiveBpm(score, mIdx);
+          const secPerTick = 60 / (mBpm * TPQ);
           const measureStartT = cursorTime;
 
           // Metronome clicks
@@ -4089,6 +4165,7 @@
           if (id === 'repeatStart') return m.repeatStart && !m.repeatEnd;
           if (id === 'repeatEnd') return m.repeatEnd && !m.repeatStart;
           if (id === 'repeatBoth') return m.repeatStart && m.repeatEnd;
+          if (id === 'doubleBarline') return !!m.doubleBarline && !m.repeatEnd;
           if (id === 'volta1') return m.volta === 1;
           if (id === 'volta2') return m.volta === 2;
           if (id === 'volta3') return m.volta === 3;
@@ -4165,6 +4242,16 @@
           const hasCustomTs = !!(m && m.timeSig);
           tsChgBtn.classList.toggle('bg-amber-500/30', hasCustomTs);
           tsChgBtn.classList.toggle('border-amber-300/70', hasCustomTs);
+        }
+
+        const tempoChgBtn = document.getElementById('btnOpenTempoModal');
+        const tempoChgTxt = document.getElementById('toolbarTempoText');
+        if (tempoChgBtn && tempoChgTxt) {
+          const effBpm = getEffectiveBpm(score, state.cursor.measure);
+          tempoChgTxt.textContent = `♩=${effBpm}`;
+          const hasCustomTempo = !!(m && Number(m.tempo) > 0);
+          tempoChgBtn.classList.toggle('bg-sky-500/30', hasCustomTempo);
+          tempoChgBtn.classList.toggle('border-sky-300/70', hasCustomTempo);
         }
 
         const secBtn = document.getElementById('btnOpenSectionModal');
@@ -4885,10 +4972,15 @@
           m.repeatStart = !m.repeatStart;
         } else if (symId === 'repeatEnd') {
           m.repeatEnd = !m.repeatEnd;
+          if (m.repeatEnd) m.doubleBarline = false;
         } else if (symId === 'repeatBoth') {
           const next = !(m.repeatStart && m.repeatEnd);
           m.repeatStart = next;
           m.repeatEnd = next;
+          if (m.repeatEnd) m.doubleBarline = false;
+        } else if (symId === 'doubleBarline') {
+          m.doubleBarline = !m.doubleBarline;
+          if (m.doubleBarline) m.repeatEnd = false;
         } else if (symId.startsWith('volta')) {
           const vNum = Number(symId.replace('volta', ''));
           m.volta = m.volta === vNum ? 0 : vNum;
@@ -4905,6 +4997,7 @@
         } else if (symId === 'clearSymbols') {
           m.repeatStart = false;
           m.repeatEnd = false;
+          m.doubleBarline = false;
           m.volta = 0;
           m.segno = false;
           m.coda = false;
@@ -5383,10 +5476,17 @@
             lines.push('        <clef><sign>percussion</sign><line>2</line></clef>');
             lines.push('      </attributes>');
             lines.push(`      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${score.bpm}</per-minute></metronome></direction-type><sound tempo="${score.bpm}"/></direction>`);
-          } else if (mTsStr !== prevTsStr) {
-            lines.push('      <attributes>');
-            lines.push(`        <time><beats>${mTs.num}</beats><beat-type>${mTs.den}</beat-type></time>`);
-            lines.push('      </attributes>');
+          } else {
+            if (mTsStr !== prevTsStr) {
+              lines.push('      <attributes>');
+              lines.push(`        <time><beats>${mTs.num}</beats><beat-type>${mTs.den}</beat-type></time>`);
+              lines.push('      </attributes>');
+            }
+            const mBpm = getEffectiveBpm(score, mIdx);
+            const prevBpm = getEffectiveBpm(score, mIdx - 1);
+            if (Number(m.tempo) > 0 || mBpm !== prevBpm) {
+              lines.push(`      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${mBpm}</per-minute></metronome></direction-type><sound tempo="${mBpm}"/></direction>`);
+            }
           }
           if (m.repeatStart || m.volta > 0) {
             lines.push('      <barline location="left">');
@@ -5412,10 +5512,11 @@
           if (m.jump === 'toCoda') lines.push('      <direction placement="above"><direction-type><words>To Coda</words></direction-type><sound tocoda="coda"/></direction>');
           if (m.jump === 'DS') lines.push('      <direction placement="below"><direction-type><words>D.S.</words></direction-type><sound dalsegno="segno"/></direction>');
           if (m.jump === 'DC') lines.push('      <direction placement="below"><direction-type><words>D.C.</words></direction-type><sound dacapo="yes"/></direction>');
-          if (m.repeatEnd || m.volta > 0 || mIdx === score.measures.length - 1) {
+          if (m.repeatEnd || m.doubleBarline || m.volta > 0 || mIdx === score.measures.length - 1) {
             lines.push('      <barline location="right">');
             if (m.repeatEnd) lines.push('        <bar-style>light-heavy</bar-style><repeat direction="backward"/>');
             else if (mIdx === score.measures.length - 1) lines.push('        <bar-style>light-heavy</bar-style>');
+            else if (m.doubleBarline) lines.push('        <bar-style>light-light</bar-style>');
             if (m.volta > 0) lines.push(`        <ending number="${m.volta}" type="${m.repeatEnd ? 'stop' : 'discontinue'}"/>`);
             lines.push('      </barline>');
           }
@@ -5442,10 +5543,17 @@
 
         let baseTick = 0;
         let lastMidiTsStr = '';
+        let lastMidiBpm = Math.max(1, Math.round(Number(score.bpm) || 120));
         for (const mIdx of seq) {
           const m = score.measures[mIdx];
           const mTsStr = getEffectiveTimeSigStr(score, mIdx);
           const mTs = parseTimeSigStr(mTsStr);
+          const mBpm = getEffectiveBpm(score, mIdx);
+          if (mBpm !== lastMidiBpm) {
+            const mMpqn = Math.max(1, Math.round(60000000 / Math.max(1, mBpm)));
+            rawEvents.push({ tick: baseTick, bytes: [0xFF, 0x51, 0x03, (mMpqn >> 16) & 0xFF, (mMpqn >> 8) & 0xFF, mMpqn & 0xFF] });
+            lastMidiBpm = mBpm;
+          }
           if (mTsStr !== lastMidiTsStr) {
             const denPow = Math.max(0, Math.round(Math.log2(mTs.den || 4)));
             rawEvents.push({ tick: baseTick, bytes: [0xFF, 0x58, 0x04, mTs.num & 0xFF, denPow & 0xFF, 24, 8] });
@@ -6163,7 +6271,7 @@
         });
 
         // Auto-collapse sub-panel when launching a modal or print action
-        ['btnOpenInsertModal', 'btnOpenTimeSigModal', 'btnOpenSectionModal', 'btnOpenTextModal', 'btnOpenExportModal'].forEach(id => {
+        ['btnOpenInsertModal', 'btnOpenTimeSigModal', 'btnOpenTempoModal', 'btnOpenSectionModal', 'btnOpenTextModal', 'btnOpenExportModal'].forEach(id => {
           const el = document.getElementById(id);
           if (el) {
             el.addEventListener('click', () => {
@@ -6517,6 +6625,84 @@
           closeChgTs();
           renderEditor();
           showToast(onlyThis ? `第 ${mIdx + 1} 小節已臨時改為 ${newTs}（下一小節自動切回 ${prevTs}）` : `已從第 ${mIdx + 1} 小節起改為 ${newTs} 拍`);
+        });
+
+        // --- Modal 5C-2: Temporary / Mid-Song Tempo Change ---
+        const chgTempoModal = document.getElementById('tempoChangeModal');
+        const closeChgTempo = () => chgTempoModal.classList.add('hidden');
+        const clampTempoVal = (val) => Math.max(20, Math.min(400, Math.round(Number(val) || 120)));
+
+        document.getElementById('btnOpenTempoModal').addEventListener('click', () => {
+          const score = getActiveScore();
+          if (!score) return;
+          const mIdx = state.cursor.measure;
+          const effBpm = getEffectiveBpm(score, mIdx);
+          document.getElementById('chgTempoMeasureIdx').textContent = String(mIdx + 1);
+          document.getElementById('chgTempoInput').value = String(effBpm);
+          document.getElementById('chgTempoOnlyThisMeasure').checked = false;
+          chgTempoModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btnCloseChgTempoModal').addEventListener('click', closeChgTempo);
+        document.getElementById('btnCancelChgTempo').addEventListener('click', closeChgTempo);
+
+        const chgTempoInp = document.getElementById('chgTempoInput');
+        document.getElementById('btnChgTempoDown').addEventListener('click', () => {
+          chgTempoInp.value = String(clampTempoVal((parseInt(chgTempoInp.value, 10) || 120) - 1));
+        });
+        document.getElementById('btnChgTempoUp').addEventListener('click', () => {
+          chgTempoInp.value = String(clampTempoVal((parseInt(chgTempoInp.value, 10) || 120) + 1));
+        });
+        attachVerticalScrubInput(
+          document.getElementById('chgTempoDragWrap'),
+          chgTempoInp,
+          {
+            getStart: () => clampTempoVal(chgTempoInp.value),
+            onDrag: (v) => { chgTempoInp.value = String(clampTempoVal(v)); },
+            onCommit: (v) => { chgTempoInp.value = String(clampTempoVal(v)); },
+            pxPerUnit: 2.2
+          }
+        );
+
+        document.getElementById('btnClearChgTempo').addEventListener('click', () => {
+          const score = getActiveScore();
+          if (!score) return;
+          const mIdx = state.cursor.measure;
+          if (mIdx === 0) {
+            showToast('第 1 小節為樂曲主速度，請直接修改數值');
+            return;
+          }
+          pushUndoSnapshot();
+          score.measures[mIdx].tempo = 0;
+          touchAndSaveActiveScore();
+          closeChgTempo();
+          renderEditor();
+          showToast(`已取消第 ${mIdx + 1} 小節的臨時速度`);
+        });
+
+        document.getElementById('tempoChangeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const score = getActiveScore();
+          if (!score) return;
+          const mIdx = state.cursor.measure;
+          const newBpm = clampTempoVal(document.getElementById('chgTempoInput').value);
+          const prevBpm = getEffectiveBpm(score, mIdx);
+          const onlyThis = document.getElementById('chgTempoOnlyThisMeasure').checked;
+
+          pushUndoSnapshot();
+          if (mIdx === 0) {
+            score.bpm = newBpm;
+            score.measures[0].tempo = 0;
+          } else {
+            score.measures[mIdx].tempo = newBpm;
+          }
+          if (onlyThis && mIdx + 1 < score.measures.length && !(Number(score.measures[mIdx + 1].tempo) > 0)) {
+            score.measures[mIdx + 1].tempo = prevBpm;
+          }
+          touchAndSaveActiveScore();
+          closeChgTempo();
+          renderEditor();
+          showToast(onlyThis ? `第 ${mIdx + 1} 小節已臨時改為 BPM ${newBpm}（下一小節自動切回 ${prevBpm}）` : `已從第 ${mIdx + 1} 小節起改為 BPM ${newBpm}`);
         });
 
         // --- Modal 5A: Dedicated Section Mark Modal (1 per measure) ---
@@ -8374,7 +8560,6 @@
       loadLibrary();
       renderLibrary();
       bindAllEvents();
-
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
