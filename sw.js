@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drum-score-studio-v30';
+const CACHE_NAME = 'drum-score-studio-v32';
 const ASSETS = [
   './',
   './index.html',

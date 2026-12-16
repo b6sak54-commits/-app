@@ -1847,6 +1847,7 @@
         graceMode: false,
         accentMode: false,
         rollMode: '', // '' | 'double' | 'buzz'
+        tieMode: false,
         isRestMode: false,
         autoAdvance: false,
         metronome: false,
@@ -1931,6 +1932,23 @@
           if (t > 0) return Math.max(20, Math.min(400, Math.round(t)));
         }
         return baseBpm;
+      }
+
+      function getEventTieDrums(ev) {
+        if (!ev || !Array.isArray(ev.drums)) return [];
+        if (Array.isArray(ev.tieDrums)) return ev.tieDrums.filter((d) => ev.drums.includes(d));
+        return ev.tie ? [...ev.drums] : [];
+      }
+
+      function toggleDrumTie(ev, drumId) {
+        if (!ev || !Array.isArray(ev.drums) || !ev.drums.includes(drumId)) return false;
+        const cur = getEventTieDrums(ev);
+        const idx = cur.indexOf(drumId);
+        if (idx !== -1) cur.splice(idx, 1);
+        else cur.push(drumId);
+        ev.tieDrums = cur;
+        ev.tie = false;
+        return idx === -1;
       }
 
       function getMeasureTimeSigInfo(score, mIdx) {
@@ -2804,7 +2822,7 @@
           const gList = Array.isArray(ev.graceNotes) && ev.graceNotes.length > 0
             ? ev.graceNotes
             : (ev.grace && ev.drums.length > 0 ? [ev.drums[ev.drums.length - 1]] : []);
-          notes.push({ tick: t, x, drums: ev.drums, vis, minY, maxY, beatIdx, tie: !!ev.tie, accent: !!ev.accent, roll: ev.roll || '', graceNotes: gList });
+          notes.push({ tick: t, x, drums: ev.drums, vis, minY, maxY, beatIdx, tieDrums: getEventTieDrums(ev), accent: !!ev.accent, roll: ev.roll || '', graceNotes: gList });
           cursorTick = t + vis.ticks;
         }
 
@@ -3181,22 +3199,24 @@
           }
         }
 
-        // Render Manual Ties (連接線)
+        // Render Manual Ties (單一音符連結線)
         for (let i = 0; i < notes.length; i++) {
           const n = notes[i];
-          if (!n.tie) continue;
+          if (!n.tieDrums || n.tieDrums.length === 0) continue;
           const nextN = i + 1 < notes.length ? notes[i + 1] : null;
           const x1 = n.x + 5;
           const x2 = nextN ? (nextN.x - 5) : (contentX + contentW + 10);
           if (x2 <= x1 + 2) continue;
           const midX = (x1 + x2) / 2;
-          const arcSpan = Math.min(11, Math.max(5.5, (x2 - x1) * 0.22));
-          if (!isDown) {
-            const baseY = n.maxY + 4;
-            svg += `<path d="M ${x1} ${baseY} Q ${midX} ${baseY + arcSpan} ${x2} ${baseY}" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>`;
-          } else {
-            const baseY = n.maxY + 4.5;
-            svg += `<path d="M ${x1} ${baseY} Q ${midX} ${baseY + arcSpan} ${x2} ${baseY}" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>`;
+          const arcSpan = Math.min(10.5, Math.max(5.5, (x2 - x1) * 0.22));
+          for (const dId of n.tieDrums) {
+            const dInfo = DRUM_MAP[dId];
+            if (!dInfo) continue;
+            const dY = staffTopY + dInfo.yOff;
+            const curveUp = !isDown && (n.drums.length === 1 ? dY <= staffTopY + 18 : dY <= (n.minY + n.maxY) / 2);
+            const baseY = curveUp ? (dY - 4.5) : (dY + 4.5);
+            const ctrlY = curveUp ? (baseY - arcSpan) : (baseY + arcSpan);
+            svg += `<path d="M ${x1} ${baseY} Q ${midX} ${ctrlY} ${x2} ${baseY}" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>`;
           }
         }
 
@@ -3708,7 +3728,7 @@
               for (const d of m.v1[t].drums) {
                 if (!tiedV1Drums.has(d)) v1Drums.push(d);
               }
-              tiedV1Drums = m.v1[t].tie ? new Set(m.v1[t].drums) : new Set();
+              tiedV1Drums = new Set(getEventTieDrums(m.v1[t]));
             }
             if (m.v2 && m.v2[t] && m.v2[t].drums) {
               const g2 = Array.isArray(m.v2[t].graceNotes) && m.v2[t].graceNotes.length > 0
@@ -3721,7 +3741,7 @@
               for (const d of m.v2[t].drums) {
                 if (!tiedV2Drums.has(d)) v2Drums.push(d);
               }
-              tiedV2Drums = m.v2[t].tie ? new Set(m.v2[t].drums) : new Set();
+              tiedV2Drums = new Set(getEventTieDrums(m.v2[t]));
             }
             const scheduleRollOrHit = (evObj, drumList) => {
               if (!drumList.length) return;
@@ -3896,7 +3916,13 @@
         const graceActive = state.graceMode;
         const curHasAccent = !!(curM && ((curM.v1[curT] && curM.v1[curT].accent) || (curM.v2[curT] && curM.v2[curT].accent)));
         const curRoll = (curM && ((curM.v1[curT] && curM.v1[curT].roll) || (curM.v2[curT] && curM.v2[curT].roll))) || '';
-        const curHasTie = !!(curM && ((curM.v1[curT] && curM.v1[curT].tie) || (curM.v2[curT] && curM.v2[curT].tie)));
+        let curHasTie = !!state.tieMode;
+        if (!curHasTie && state.selectedNote && score) {
+          const sn = state.selectedNote;
+          const snM = score.measures[sn.measure];
+          const snEv = snM && snM[sn.voice === 1 ? 'v1' : 'v2'] && snM[sn.voice === 1 ? 'v1' : 'v2'][sn.tick];
+          curHasTie = !!(snEv && getEventTieDrums(snEv).includes(sn.drum));
+        }
 
         const t3Cls = state.tupletMode === 3 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
         const t6Cls = state.tupletMode === 6 ? 'tuplet-active' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200';
@@ -4268,9 +4294,14 @@
         }
 
         const tieBtn = document.getElementById('btnToggleTie');
-        if (tieBtn && m) {
-          const t = state.cursor.tick;
-          const hasTie = !!((m.v1[t] && m.v1[t].tie) || (m.v2[t] && m.v2[t].tie));
+        if (tieBtn) {
+          let hasTie = !!state.tieMode;
+          if (!hasTie && state.selectedNote && score) {
+            const sn = state.selectedNote;
+            const snM = score.measures[sn.measure];
+            const snEv = snM && snM[sn.voice === 1 ? 'v1' : 'v2'] && snM[sn.voice === 1 ? 'v1' : 'v2'][sn.tick];
+            hasTie = !!(snEv && getEventTieDrums(snEv).includes(sn.drum));
+          }
           tieBtn.classList.toggle('active', hasTie);
         }
 
@@ -4502,12 +4533,13 @@
                 graceNotes: Array.isArray(ev.graceNotes) ? [...ev.graceNotes] : [],
                 accent: !!ev.accent,
                 roll: ev.roll || '',
-                tie: !!ev.tie,
+                tieDrums: [],
                 drums: []
               });
             }
             const item = grouped.get(key);
             if (!item.drums.includes(sn.drum)) item.drums.push(sn.drum);
+            if (getEventTieDrums(ev).includes(sn.drum) && !item.tieDrums.includes(sn.drum)) item.tieDrums.push(sn.drum);
           }
           const events = Array.from(grouped.values()).map((it) => ({ ...it, relTick: it.absTick - minG }));
           if (events.length === 0) {
@@ -4539,7 +4571,7 @@
           const span = ev.tuplet ? Math.max(16, Math.round((ev.dur * 2) / 3)) : (ev.dotted ? Math.round(ev.dur * 1.5) : ev.dur);
           state.clipboard = {
             spanTicks: span,
-            events: [{ relTick: 0, vKey, dur: ev.dur, dotted: !!ev.dotted, tuplet: ev.tuplet || 0, graceNotes: Array.isArray(ev.graceNotes) ? [...ev.graceNotes] : [], accent: !!ev.accent, roll: ev.roll || '', tie: !!ev.tie, drums: [sn.drum] }]
+            events: [{ relTick: 0, vKey, dur: ev.dur, dotted: !!ev.dotted, tuplet: ev.tuplet || 0, graceNotes: Array.isArray(ev.graceNotes) ? [...ev.graceNotes] : [], accent: !!ev.accent, roll: ev.roll || '', tieDrums: getEventTieDrums(ev).includes(sn.drum) ? [sn.drum] : [], drums: [sn.drum] }]
           };
           state.selectedNote = null;
           state.selection = null;
@@ -4576,7 +4608,7 @@
                   graceNotes: Array.isArray(ev.graceNotes) ? [...ev.graceNotes] : [],
                   accent: !!ev.accent,
                   roll: ev.roll || '',
-                  tie: !!ev.tie,
+                  tieDrums: getEventTieDrums(ev),
                   drums: [...(ev.drums || [])]
                 });
               }
@@ -4636,7 +4668,7 @@
               graceNotes: Array.isArray(ev.graceNotes) ? [...ev.graceNotes] : [],
               accent: !!ev.accent,
               roll: ev.roll || '',
-              tie: !!ev.tie,
+              tieDrums: Array.isArray(ev.tieDrums) ? [...ev.tieDrums] : (ev.tie ? [...ev.drums] : []),
               drums: [...ev.drums]
             };
             pastedCount++;
@@ -4862,13 +4894,25 @@
             graceNotes: [],
             accent: !!state.accentMode,
             roll: state.rollMode || '',
+            tieDrums: state.tieMode ? [drumId] : [],
             drums: [drumId]
           };
         } else {
           const ev = m[vKey][t];
           const existingIdx = ev.drums.indexOf(drumId);
           if (existingIdx !== -1) {
+            if (state.tieMode) {
+              const addedTie = toggleDrumTie(ev, drumId);
+              const dLabel = DRUM_MAP[drumId] ? DRUM_MAP[drumId].label : drumId;
+              touchAndSaveActiveScore();
+              renderEditor();
+              showToast(addedTie ? `已為 ${dLabel} 加上連結線` : `已移除 ${dLabel} 的連結線`);
+              return;
+            }
             ev.drums.splice(existingIdx, 1);
+            if (Array.isArray(ev.tieDrums)) {
+              ev.tieDrums = ev.tieDrums.filter((x) => x !== drumId);
+            }
             if (ev.drums.length === 0) {
               delete m[vKey][t];
             }
@@ -4876,8 +4920,10 @@
             // Mutual exclusivity between Closed HH and Open HH at the same instant
             if (drumId === 'closedHH') {
               ev.drums = ev.drums.filter((x) => x !== 'openHH');
+              if (Array.isArray(ev.tieDrums)) ev.tieDrums = ev.tieDrums.filter((x) => x !== 'openHH');
             } else if (drumId === 'openHH') {
               ev.drums = ev.drums.filter((x) => x !== 'closedHH');
+              if (Array.isArray(ev.tieDrums)) ev.tieDrums = ev.tieDrums.filter((x) => x !== 'closedHH');
             }
             ev.drums.push(drumId);
             ev.dur = state.selectedDurTicks;
@@ -4885,6 +4931,12 @@
             ev.tuplet = state.tupletMode || 0;
             if (state.accentMode) ev.accent = true;
             if (state.rollMode) ev.roll = state.rollMode;
+            if (state.tieMode) {
+              const curTies = getEventTieDrums(ev);
+              if (!curTies.includes(drumId)) curTies.push(drumId);
+              ev.tieDrums = curTies;
+              ev.tie = false;
+            }
           }
         }
 
@@ -5430,7 +5482,8 @@
               if (di > 0) lines.push('        <chord/>');
               lines.push(`        <unpitched><display-step>${gm.step}</display-step><display-octave>${gm.oct}</display-octave></unpitched>`);
               lines.push(`        <duration>${vis.ticks}</duration>`);
-              if (ev.tie) lines.push('        <tie type="start"/>');
+              const isDrumTied = getEventTieDrums(ev).includes(dId);
+              if (isDrumTied) lines.push('        <tie type="start"/>');
               lines.push(`        <instrument id="${gm.instId}"/>`);
               lines.push(`        <voice>${voiceNum}</voice>`);
               lines.push(`        <type>${xmlType}</type>`);
@@ -5440,12 +5493,13 @@
               }
               lines.push(`        <stem>${stemDir}</stem>`);
               if (gm.head !== 'normal') lines.push(`        <notehead>${gm.head}</notehead>`);
-              if ((ev.accent || ev.tie || ev.roll) && di === 0) {
+              const hasPrimaryNotations = (ev.accent || ev.roll) && di === 0;
+              if (isDrumTied || hasPrimaryNotations) {
                 lines.push('        <notations>');
-                if (ev.tie) lines.push('          <tied type="start"/>');
-                if (ev.accent) lines.push('          <articulations><accent/></articulations>');
-                if (ev.roll === 'double') lines.push('          <ornaments><tremolo type="single">1</tremolo></ornaments>');
-                if (ev.roll === 'buzz') lines.push('          <ornaments><tremolo type="single">3</tremolo></ornaments>');
+                if (isDrumTied) lines.push('          <tied type="start"/>');
+                if (hasPrimaryNotations && ev.accent) lines.push('          <articulations><accent/></articulations>');
+                if (hasPrimaryNotations && ev.roll === 'double') lines.push('          <ornaments><tremolo type="single">1</tremolo></ornaments>');
+                if (hasPrimaryNotations && ev.roll === 'buzz') lines.push('          <ornaments><tremolo type="single">3</tremolo></ornaments>');
                 lines.push('        </notations>');
               }
               lines.push('      </note>');
@@ -6970,6 +7024,22 @@
               && state.selectedNote.voice === voice
               && state.selectedNote.drum === drum;
 
+            if (state.tieMode) {
+              const vKeyTie = voice === 1 ? 'v1' : 'v2';
+              const targetEv = score.measures[mIdx] && score.measures[mIdx][vKeyTie] && score.measures[mIdx][vKeyTie][tick];
+              if (targetEv && targetEv.drums && targetEv.drums.includes(drum)) {
+                pushUndoSnapshot();
+                const addedTie = toggleDrumTie(targetEv, drum);
+                state.selectedNote = { measure: mIdx, tick, voice, drum };
+                state.cursor = { measure: mIdx, tick };
+                touchAndSaveActiveScore();
+                renderEditor();
+                const dLabel = DRUM_MAP[drum] ? DRUM_MAP[drum].label : drum;
+                showToast(addedTie ? `已為 ${dLabel} 加上連結線` : `已移除 ${dLabel} 的連結線`);
+                return;
+              }
+            }
+
             if (sameNote) {
               state.selectionPopoverOpen = !state.selectionPopoverOpen;
               updateSelectionBarUI();
@@ -7173,21 +7243,29 @@
           if (tieBtn) {
             const score = getActiveScore();
             if (!score) return;
-            const m = score.measures[state.cursor.measure];
-            const t = state.cursor.tick;
-            const hasV1 = !!(m.v1[t] && m.v1[t].drums && m.v1[t].drums.length);
-            const hasV2 = !!(m.v2[t] && m.v2[t].drums && m.v2[t].drums.length);
-            if (!hasV1 && !hasV2) {
-              showToast('此拍目前沒有音符可加上連接線');
-              return;
+
+            // 1. If a specific single notehead is selected, toggle tie ONLY on that drum
+            if (state.selectedNote) {
+              const sn = state.selectedNote;
+              const m = score.measures[sn.measure];
+              const vKey = sn.voice === 1 ? 'v1' : 'v2';
+              const ev = m && m[vKey] && m[vKey][sn.tick];
+              if (ev && ev.drums && ev.drums.includes(sn.drum)) {
+                pushUndoSnapshot();
+                const addedTie = toggleDrumTie(ev, sn.drum);
+                touchAndSaveActiveScore();
+                renderEditor();
+                const dLabel = DRUM_MAP[sn.drum] ? DRUM_MAP[sn.drum].label : sn.drum;
+                showToast(addedTie ? `已為 ${dLabel} 加上連結線` : `已移除 ${dLabel} 的連結線`);
+                return;
+              }
             }
-            pushUndoSnapshot();
-            const nextTie = !((hasV1 && m.v1[t].tie) || (hasV2 && m.v2[t].tie));
-            if (hasV1) m.v1[t].tie = nextTie;
-            if (hasV2) m.v2[t].tie = nextTie;
-            touchAndSaveActiveScore();
-            renderEditor();
-            showToast(nextTie ? '已加上連接線' : '已移除連接線');
+
+            // 2. Otherwise toggle single-note Tie Mode (click any notehead on score or tap a drum pad)
+            state.tieMode = !state.tieMode;
+            if (state.tieMode) state.isRestMode = false;
+            renderDurationGrid();
+            showToast(state.tieMode ? '連結線模式：點選譜面單一音符，或按鼓墊為單顆鼓加上連結線' : '已關閉連結線模式');
             return;
           }
           const rollBtn = e.target.closest('button[data-roll]');
